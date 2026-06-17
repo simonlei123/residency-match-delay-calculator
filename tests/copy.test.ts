@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 
 import { CURRENCIES } from "../lib/currency.ts";
-import { COPY, localeForCurrency } from "../lib/copy.ts";
+import { COPY, localeForCurrency, sentenceEndFor } from "../lib/copy.ts";
 
 describe("currency-driven copy", () => {
   it("uses English for USD and Simplified Chinese for RMB", () => {
@@ -27,5 +27,12 @@ describe("currency-driven copy", () => {
       COPY.zh.footerSummaryDisclaimer,
       "仅作教育性估算。本计算器只计算收入，不计算 Match 延迟一年的经济成本(生活费)和非经济成本：签证和身份不确定性延续、又一整轮考试与申请、以及个人和家庭计划被推迟。",
     );
+  });
+
+  it("only adds a sentence ending when copied path text lacks one", () => {
+    assert.equal(sentenceEndFor("group or solo-practice dermatology roles.", "en"), "");
+    assert.equal(sentenceEndFor("group or solo-practice dermatology roles", "en"), ".");
+    assert.equal(sentenceEndFor("个人诊所等岗位独立执业", "zh"), "。");
+    assert.equal(sentenceEndFor("个人诊所等岗位独立执业。", "zh"), "");
   });
 });

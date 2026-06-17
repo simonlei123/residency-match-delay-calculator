@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://simonlei123.github.io/residency-match-delay-calculator/sitemap.xml

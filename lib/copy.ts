@@ -6,6 +6,10 @@ export function localeForCurrency(currency: Pick<CurrencyConfig, "code">): Local
   return currency.code === "CNY" ? "zh" : "en";
 }
 
+export function sentenceEndFor(text: string, locale: Locale) {
+  return /[.!?。！？]$/.test(text.trim()) ? "" : locale === "zh" ? "。" : ".";
+}
+
 export const COPY = {
   en: {
     currencyLabels: ["USD", "人民币"],
