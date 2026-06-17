@@ -11,7 +11,12 @@ import {
   formatUsd,
   USD_TO_CNY,
 } from "@/lib/currency";
-import { COPY, localeForCurrency, type Locale } from "@/lib/copy";
+import {
+  COPY,
+  localeForCurrency,
+  sentenceEndFor,
+  type Locale,
+} from "@/lib/copy";
 
 const RETIREMENT_AGE = 67;
 const BASE_YEAR = 2025;
@@ -229,6 +234,64 @@ const SPECIALTIES: readonly Specialty[] = [
         href: "https://www.mgma.com/2025-provider-compensation",
       },
     ],
+  },
+  {
+    id: "dermatology",
+    labels: {
+      en: "Dermatology",
+      zh: "皮肤科",
+    },
+    residencyYears: 4,
+    attendingPaths: {
+      en: "Independent practice begins as a dermatologist in medical, procedural, cosmetic, group, or solo-practice dermatology roles.",
+      zh: "以皮肤科医生身份在医学皮肤科、操作/美容皮肤科、集团诊所或个人诊所等岗位独立执业",
+    },
+    attendingRampBasePay: [400_000, 440_000, 470_000],
+    trainingSource: {
+      label: "American Board of Dermatology training pathway",
+      href: "https://www.abderm.org/residents-and-fellows/residency-training/dermatology-training-pathway",
+    },
+    salarySource: {
+      label: "Marit Dermatologist salary data",
+      href: "https://www.marithealth.com/o/-/dermatologist/salary",
+    },
+    benchmarks: [
+      {
+        source: "Doximity 2025",
+        amount: "$508,401",
+        href: "https://www.doximity.com/reports/physician-compensation-report/2025",
+      },
+      {
+        source: "Medscape 2025",
+        amount: "$454,000",
+        href: "https://www.medscape.com/slideshow/2025-compensation-dermatologist-6018110",
+      },
+      {
+        source: "MGMA 2025",
+        amount: "$530,700",
+        details: { en: "median total comp", zh: "总薪酬中位数" },
+        href: "https://panaceafinancial.com/resources/what-is-the-average-dermatologist-salary/",
+      },
+      {
+        source: "Marit 2026",
+        amount: "$514,652 median / $545,541 average",
+        details: {
+          en: "live peer-reported salary data",
+          zh: "实时同行上报薪资数据",
+        },
+        href: "https://www.marithealth.com/o/-/dermatologist/salary",
+      },
+    ],
+    pathCaveat: {
+      text: {
+        en: "Dermatology has unusually high practice-model sensitivity: a physician may open or buy a solo practice, and procedural, cosmetic, ownership, or partnership economics can make actual lifetime returns higher than this conservative employed-style calculation.",
+        zh: "皮肤科对执业模式尤其敏感：医生有可能自己开设或买入诊所，操作/美容项目、诊所所有权或合伙分红可能让实际终身回报高于这里保守的雇佣制计算。",
+      },
+      source: {
+        label: "AAD practice-type guide",
+        href: "https://www.aad.org/member/career/launch/practice-types",
+      },
+    },
   },
 ] as const;
 
@@ -629,12 +692,15 @@ export default function Home() {
                   >
                     {copy.residencyLink(selectedSpecialtyLabel)}
                   </a>
-                  .
+                  {locale === "zh" ? "。" : "."}
                 </li>
                 <li>
-                  {copy.yearAfter(selectedSpecialty.residencyYears + 1)}{" "}
+                  {copy.yearAfter(selectedSpecialty.residencyYears + 1)}
+                  {locale === "zh" ? "" : " "}
                   {selectedSpecialtyPath}
-                  {locale === "zh" ? "。" : "."} {copy.noFellowship}
+                  {sentenceEndFor(selectedSpecialtyPath, locale)}
+                  {locale === "zh" ? "" : " "}
+                  {copy.noFellowship}
                 </li>
                 {selectedSpecialty.pathCaveat ? (
                   <li className="text-slate-500">
