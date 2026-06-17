@@ -9,7 +9,8 @@ https://simonlei123.github.io/residency-match-delay-calculator/
 ## Model
 
 - Specialties: Internal Medicine, Family Medicine, Psychiatry, General Surgery,
-  Anesthesiology, and Dermatology
+  Anesthesiology, Dermatology, Pathology, Obstetrics & Gynecology, and
+  Pediatrics
 - User inputs: specialty, birth year, and earliest possible Match year
 - Retirement age: 67
 - Fellowship: not included; the model uses the fastest route to independent

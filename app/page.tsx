@@ -293,6 +293,148 @@ const SPECIALTIES: readonly Specialty[] = [
       },
     },
   },
+  {
+    id: "pathology",
+    labels: {
+      en: "Pathology",
+      zh: "病理科",
+    },
+    residencyYears: 4,
+    attendingPaths: {
+      en: "Independent practice begins as a pathologist signing out anatomic and clinical pathology cases in hospital, reference-laboratory, or group-practice settings.",
+      zh: "以病理科医生身份在医院、参考实验室或集团诊所等环境独立执业，签发解剖与临床病理报告",
+    },
+    attendingRampBasePay: [290_000, 330_000, 370_000],
+    trainingSource: {
+      label: "American Board of Pathology AP/CP certification requirements",
+      href: "https://abpath.org/abp_boi/",
+    },
+    salarySource: {
+      label: "Marit Pathologist salary data",
+      href: "https://www.marithealth.com/o/-/pathologist/salary",
+    },
+    benchmarks: [
+      {
+        source: "Doximity 2025",
+        amount: "$373,384",
+        details: { en: "pathology", zh: "病理科" },
+        href: "https://www.doximity.com/reports/physician-compensation-report/2025",
+      },
+      {
+        source: "Medscape 2025",
+        amount: "$388,000",
+        details: { en: "pathologist", zh: "病理科医生" },
+        href: "https://www.medscape.com/sites/public/physician-comp/2025",
+      },
+      {
+        source: "Marit 2026",
+        amount: "$370,000 average",
+        details: {
+          en: "live peer-reported salary data",
+          zh: "实时同行上报薪资数据",
+        },
+        href: "https://www.marithealth.com/o/-/pathologist/salary",
+      },
+    ],
+    pathCaveat: {
+      text: {
+        en: "Although a 4-year AP/CP residency qualifies a pathologist for independent practice, fellowship uptake is very high (in one resident survey about 95% planned one or more subspecialty fellowships), so most train at least one additional year before practicing (a later start, often at higher pay). This model uses the fastest route: practicing immediately after residency.",
+        zh: "虽然 4 年 AP/CP 住院医培训即可独立执业，但病理科读 fellowship 的比例非常高（某住院医调查中约 95% 计划读一个或多个亚专科 fellowship），多数人会再多训练至少一年才上岗（开始执业更晚，但收入通常更高）。本模型采用最快路径：住院医结束后立即执业。",
+      },
+      source: {
+        label: "Academic Pathology resident survey (PMC)",
+        href: "https://pmc.ncbi.nlm.nih.gov/articles/PMC6859677/",
+      },
+    },
+  },
+  {
+    id: "obstetrics-gynecology",
+    labels: {
+      en: "Obstetrics & Gynecology",
+      zh: "妇产科",
+    },
+    residencyYears: 4,
+    attendingPaths: {
+      en: "Independent practice begins as a generalist OB-GYN providing prenatal care, labor and delivery, gynecologic surgery, and routine women's health.",
+      zh: "以普通妇产科医生身份独立执业，提供产前检查、分娩接生、妇科手术和常规女性健康照护",
+    },
+    attendingRampBasePay: [290_000, 320_000, 350_000],
+    trainingSource: {
+      label: "ABOG residency eligibility requirements",
+      href: "https://www.abog.org/get-certified/specialty-certification/step-1-qualifying-exam/eligibility-requirements",
+    },
+    salarySource: {
+      label: "Marit OB-GYN salary data",
+      href: "https://www.marithealth.com/o/-/obgyn/salary",
+    },
+    benchmarks: [
+      {
+        source: "Doximity 2025",
+        amount: "$389,566",
+        details: { en: "ob-gyn", zh: "妇产科" },
+        href: "https://www.doximity.com/reports/physician-compensation-report/2025",
+      },
+      {
+        source: "Medscape 2025",
+        amount: "$372,000",
+        details: { en: "ob/gyn", zh: "妇产科" },
+        href: "https://www.medscape.com/sites/public/physician-comp/2025",
+      },
+      {
+        source: "Marit 2026",
+        amount: "$408,272 average",
+        details: {
+          en: "live peer-reported salary data",
+          zh: "实时同行上报薪资数据",
+        },
+        href: "https://www.marithealth.com/o/-/obgyn/salary",
+      },
+    ],
+  },
+  {
+    id: "pediatrics",
+    labels: {
+      en: "Pediatrics",
+      zh: "儿科",
+    },
+    residencyYears: 3,
+    attendingPaths: {
+      en: "Independent practice begins as a general pediatrician in outpatient primary care for children, in clinic, group-practice, or hospital-employed roles.",
+      zh: "以普通儿科医生身份在儿童门诊基础医疗、诊所、集团诊所或医院雇佣岗位独立执业",
+    },
+    attendingRampBasePay: [200_000, 215_000, 230_000],
+    trainingSource: {
+      label: "American Board of Pediatrics admission requirements",
+      href: "https://www.abp.org/content/admission-requirements",
+    },
+    salarySource: {
+      label: "Marit Pediatrician salary data",
+      href: "https://www.marithealth.com/o/-/pediatrician/salary",
+    },
+    benchmarks: [
+      {
+        source: "Doximity 2025",
+        amount: "$265,230",
+        details: { en: "general pediatrics", zh: "普通儿科" },
+        href: "https://www.doximity.com/reports/physician-compensation-report/2025",
+      },
+      {
+        source: "Medscape 2025",
+        amount: "$265,000",
+        details: { en: "pediatrics", zh: "儿科" },
+        href: "https://www.medscape.com/sites/public/physician-comp/2025",
+      },
+      {
+        source: "Marit 2026",
+        amount: "$250,000 median / $263,923 average",
+        details: {
+          en: "live peer-reported salary data",
+          zh: "实时同行上报薪资数据",
+        },
+        href: "https://www.marithealth.com/o/-/pediatrician/salary",
+      },
+    ],
+  },
 ] as const;
 
 function compensationForYear(basePay: number, year: number) {
