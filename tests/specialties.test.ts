@@ -6,7 +6,33 @@ const pageSource = readFileSync(new URL("../app/page.tsx", import.meta.url), {
   encoding: "utf8",
 });
 
+function localizedAttendingPathIdsFor(locale: "hi" | "ur") {
+  const localizedPathsBlock = pageSource.match(
+    /const LOCALIZED_ATTENDING_PATHS[\s\S]*?const TRADITIONAL_MEDICAL_REPLACEMENTS/,
+  )?.[0];
+  assert.ok(localizedPathsBlock, "LOCALIZED_ATTENDING_PATHS block exists");
+
+  const localeBlock = localizedPathsBlock.match(
+    new RegExp(`\\b${locale}: \\{([\\s\\S]*?)\\n  \\},`),
+  )?.[1];
+  assert.ok(localeBlock, `${locale} attending-path block exists`);
+
+  return [...localeBlock.matchAll(/(?:"([^"]+)"|([a-z][a-z-]*)):\s*"/g)]
+    .map((match) => match[1] ?? match[2])
+    .sort();
+}
+
 describe("specialty data", () => {
+  it("keeps Hindi and Urdu attending-path coverage in parity with every specialty", () => {
+    const specialtyIds = [...pageSource.matchAll(/\bid: "([^"]+)"/g)]
+      .map((match) => match[1])
+      .sort();
+
+    assert.equal(specialtyIds.length, 12);
+    assert.deepEqual(localizedAttendingPathIdsFor("hi"), specialtyIds);
+    assert.deepEqual(localizedAttendingPathIdsFor("ur"), specialtyIds);
+  });
+
   it("adds Dermatology with bilingual labels and source-backed assumptions", () => {
     assert.match(pageSource, /id: "dermatology"/);
     assert.match(pageSource, /en: "Dermatology"/);
@@ -17,8 +43,10 @@ describe("specialty data", () => {
     assert.match(pageSource, /\$508,401/);
     assert.match(pageSource, /Medscape 2025/);
     assert.match(pageSource, /\$454,000/);
-    assert.match(pageSource, /MGMA 2025/);
+    assert.match(pageSource, /Panacea Financial 2025/);
     assert.match(pageSource, /\$530,700/);
+    assert.match(pageSource, /median total comp, citing MGMA/);
+    assert.match(pageSource, /总薪酬中位数，引用 MGMA/);
     assert.match(pageSource, /Marit Dermatologist salary data/);
   });
 
@@ -73,5 +101,43 @@ describe("specialty data", () => {
     assert.match(pageSource, /id: "pediatrics",[\s\S]*?residencyYears: 3/);
     assert.match(pageSource, /id: "pathology",[\s\S]*?residencyYears: 4/);
     assert.match(pageSource, /id: "obstetrics-gynecology",[\s\S]*?residencyYears: 4/);
+  });
+
+  it("adds Orthopaedic Surgery with bilingual labels, 5-year training, and conservative high-pay benchmarks", () => {
+    assert.match(pageSource, /id: "orthopaedic-surgery"/);
+    assert.match(pageSource, /en: "Orthopaedic Surgery"/);
+    assert.match(pageSource, /zh: "骨科"/);
+    assert.match(pageSource, /id: "orthopaedic-surgery",[\s\S]*?residencyYears: 5/);
+    assert.match(pageSource, /ABOS Part I certification eligibility/);
+    assert.match(pageSource, /Marit Orthopedic Surgeon salary data/);
+    assert.match(pageSource, /\$786,345 average \/ \$730,000 median/);
+    assert.match(pageSource, /\$626,975 25th percentile/);
+    assert.match(pageSource, /fellowship or subspecialty practice can raise compensation/);
+    assert.match(pageSource, /fellowship 或亚专科执业会提高收入/);
+  });
+
+  it("adds Plastic Surgery with bilingual labels, 6-year integrated path, and practice-model caveat", () => {
+    assert.match(pageSource, /id: "plastic-surgery"/);
+    assert.match(pageSource, /en: "Plastic Surgery"/);
+    assert.match(pageSource, /zh: "整形外科"/);
+    assert.match(pageSource, /id: "plastic-surgery",[\s\S]*?residencyYears: 6/);
+    assert.match(pageSource, /ABPS training requirements/);
+    assert.match(pageSource, /Marit Plastic Surgeon salary data/);
+    assert.match(pageSource, /\$741,841 average \/ \$704,454 median/);
+    assert.match(pageSource, /\$489,032 25th percentile/);
+    assert.match(pageSource, /cosmetic case mix, ownership, and private-practice economics/);
+    assert.match(pageSource, /美容项目组合、诊所所有权和私营执业经济模式/);
+  });
+
+  it("adds Urology with bilingual labels, 5-year path, and source-backed compensation", () => {
+    assert.match(pageSource, /id: "urology"/);
+    assert.match(pageSource, /en: "Urology"/);
+    assert.match(pageSource, /zh: "泌尿科"/);
+    assert.match(pageSource, /id: "urology",[\s\S]*?residencyYears: 5/);
+    assert.match(pageSource, /AMA residency training length table/);
+    assert.match(pageSource, /Marit Urologist salary data/);
+    assert.match(pageSource, /\$620,000 model benchmark/);
+    assert.match(pageSource, /robotics, oncology, stones, infertility, and high-volume procedural practice/);
+    assert.match(pageSource, /机器人手术、肿瘤、结石、不孕不育和高量操作型执业/);
   });
 });

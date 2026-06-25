@@ -2,6 +2,7 @@
 
 # dependencies
 /node_modules
+**/node_modules/
 /.pnp
 .pnp.*
 .yarn/*
@@ -19,6 +20,8 @@
 
 # production
 /build
+**/dist/
+**/pages-dist/
 
 # misc
 .DS_Store
@@ -44,3 +47,6 @@ next-env.d.ts
 /pages/pages-dist/
 /.wrangler/
 /.vinext/
+**/.vite/
+**/.wrangler/
+**/.vinext/

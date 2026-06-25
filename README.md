@@ -9,8 +9,8 @@ https://simonlei123.github.io/residency-match-delay-calculator/
 ## Model
 
 - Specialties: Internal Medicine, Family Medicine, Psychiatry, General Surgery,
-  Anesthesiology, Dermatology, Pathology, Obstetrics & Gynecology, and
-  Pediatrics
+  Anesthesiology, Orthopaedic Surgery, Plastic Surgery, Urology, Dermatology,
+  Pathology, Obstetrics & Gynecology, and Pediatrics
 - User inputs: specialty, birth year, and earliest possible Match year
 - Retirement age: 67
 - Fellowship: not included; the model uses the fastest route to independent
@@ -19,8 +19,10 @@ https://simonlei123.github.io/residency-match-delay-calculator/
 - Attending salary: specialty-specific conservative 2025 inputs, grown 3%
   annually
 - Delay years before residency: $0 physician-track income
-- Currency switch: USD primary display; RMB shown as an approximate secondary
-  value at 1 USD = RMB 6.8
+- Currency switch: USD primary display; non-USD modes show approximate secondary
+  values in CNY, CAD, PKR, TWD, HKD, and INR using fixed rates from
+  `lib/currency.ts` (1 USD = RMB 6.8, CA$1.42, ₨278.5, NT$31.7, HK$7.84,
+  ₹94.8). Each non-USD currency also switches the interface language.
 
 ## Sources
 
@@ -28,10 +30,10 @@ The app footer lists the modeling sources and assumptions, including:
 
 - ACGME / specialty training pathway sources
 - AAMC resident salary context
-- Medscape, Doximity, MGMA, AMGA, and Marit salary references
+- Medscape, Doximity, MGMA, AMGA, Panacea Financial, and Marit salary references
 - BLS OEWS wage tables
 - BLS Employment Cost Index
-- CFETS USD/CNY reference rate context
+- ExchangeRate-API USD reference rates
 
 ## Commands
 

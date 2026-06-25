@@ -5,16 +5,17 @@ import { useState } from "react";
 import { AnimatedCurrency } from "@/components/AnimatedCurrency";
 import {
   CURRENCIES,
+  CURRENCY_RATE_SUMMARY,
   type CurrencyCode,
   formatPrimaryCurrency,
   formatSecondaryCurrency,
   formatUsd,
-  USD_TO_CNY,
 } from "@/lib/currency";
 import {
   COPY,
   localeForCurrency,
   sentenceEndFor,
+  type InterfaceLocale,
   type Locale,
 } from "@/lib/copy";
 
@@ -23,8 +24,9 @@ const BASE_YEAR = 2025;
 const RESIDENT_BASE_PAY = 70_000;
 const ANNUAL_GROWTH = 0.03;
 const DELAYS = [0, 1, 2, 3] as const;
+const MIN_AGE = 18;
+const MAX_AGE = 65;
 const BIRTH_YEAR_DEFAULT = 1990;
-const BIRTH_YEAR_SPREAD = 20;
 const MATCH_YEAR_MIN = 2010;
 const MATCH_YEAR_MAX = 2040;
 
@@ -236,6 +238,159 @@ const SPECIALTIES: readonly Specialty[] = [
     ],
   },
   {
+    id: "orthopaedic-surgery",
+    labels: {
+      en: "Orthopaedic Surgery",
+      zh: "骨科",
+    },
+    residencyYears: 5,
+    attendingPaths: {
+      en: "Independent practice begins as an orthopaedic surgeon in general orthopaedics, trauma, sports, joint, spine-adjacent, or group-practice roles.",
+      zh: "以骨科医生身份在普通骨科、创伤、运动医学、关节、脊柱相关或集团诊所岗位独立执业",
+    },
+    attendingRampBasePay: [560_000, 620_000, 680_000],
+    trainingSource: {
+      label: "ABOS Part I certification eligibility",
+      href: "https://www.abos.org/certification/part-i/",
+    },
+    salarySource: {
+      label: "Marit Orthopedic Surgeon salary data",
+      href: "https://www.marithealth.com/o/-/orthopedic-surgeon/salary",
+    },
+    benchmarks: [
+      {
+        source: "Marit 2026",
+        amount: "$786,345 average / $730,000 median",
+        details: {
+          en: "198 salaries; live peer-reported salary data",
+          zh: "198 份薪资；实时同行上报薪资数据",
+        },
+        href: "https://www.marithealth.com/o/-/orthopedic-surgeon/salary",
+      },
+      {
+        source: "Marit 2026",
+        amount: "$626,975 25th percentile",
+        details: {
+          en: "conservative lower-quartile context",
+          zh: "保守低四分位参考",
+        },
+        href: "https://www.marithealth.com/o/-/orthopedic-surgeon/salary",
+      },
+    ],
+    pathCaveat: {
+      text: {
+        en: "Orthopaedic Surgery has large subspecialty and practice-ownership spread: fellowship or subspecialty practice can raise compensation, while academic or employed general orthopaedics may sit below the live median. This model uses a conservative employed-style route immediately after residency.",
+        zh: "骨科的亚专科和诊所所有权差异很大：fellowship 或亚专科执业会提高收入，而学术或雇佣制普通骨科可能低于实时中位数。本模型采用住院医结束后立即进入雇佣制岗位的保守路径。",
+      },
+      source: {
+        label: "Marit Orthopedic Surgeon salary data",
+        href: "https://www.marithealth.com/o/-/orthopedic-surgeon/salary",
+      },
+    },
+  },
+  {
+    id: "plastic-surgery",
+    labels: {
+      en: "Plastic Surgery",
+      zh: "整形外科",
+    },
+    residencyYears: 6,
+    attendingPaths: {
+      en: "Independent practice begins as a plastic surgeon in reconstructive, cosmetic, hand-adjacent, academic, hospital-employed, group, or private-practice roles.",
+      zh: "以整形外科医生身份在重建、美容、手外相关、学术、医院雇佣、集团诊所或私营诊所岗位独立执业",
+    },
+    attendingRampBasePay: [480_000, 560_000, 620_000],
+    trainingSource: {
+      label: "ABPS training requirements",
+      href: "https://www.abplasticsurgery.org/residents/training-requirements/",
+    },
+    salarySource: {
+      label: "Marit Plastic Surgeon salary data",
+      href: "https://www.marithealth.com/o/-/plastic-surgeon/salary",
+    },
+    benchmarks: [
+      {
+        source: "Marit 2026",
+        amount: "$741,841 average / $704,454 median",
+        details: {
+          en: "74 salaries; live peer-reported salary data",
+          zh: "74 份薪资；实时同行上报薪资数据",
+        },
+        href: "https://www.marithealth.com/o/-/plastic-surgeon/salary",
+      },
+      {
+        source: "Marit 2026",
+        amount: "$489,032 25th percentile",
+        details: {
+          en: "conservative lower-quartile context",
+          zh: "保守低四分位参考",
+        },
+        href: "https://www.marithealth.com/o/-/plastic-surgeon/salary",
+      },
+    ],
+    pathCaveat: {
+      text: {
+        en: "Plastic Surgery is highly practice-model sensitive: cosmetic case mix, ownership, and private-practice economics can push actual lifetime returns above this conservative employed-style model.",
+        zh: "整形外科对执业模式非常敏感：美容项目组合、诊所所有权和私营执业经济模式可能让实际终身回报高于这里保守的雇佣制计算。",
+      },
+      source: {
+        label: "Marit Plastic Surgeon salary data",
+        href: "https://www.marithealth.com/o/-/plastic-surgeon/salary",
+      },
+    },
+  },
+  {
+    id: "urology",
+    labels: {
+      en: "Urology",
+      zh: "泌尿科",
+    },
+    residencyYears: 5,
+    attendingPaths: {
+      en: "Independent practice begins as a general urologist in office, endoscopic, hospital-employed, group, or private-practice urology roles.",
+      zh: "以普通泌尿科医生身份在门诊、内镜、医院雇佣、集团诊所或私营泌尿科岗位独立执业",
+    },
+    attendingRampBasePay: [460_000, 520_000, 570_000],
+    trainingSource: {
+      label: "AMA residency training length table",
+      href: "https://www.ama-assn.org/medical-students/specialty-profiles/how-long-residency-training-lasts-specialty",
+    },
+    salarySource: {
+      label: "Marit Urologist salary data",
+      href: "https://www.marithealth.com/o/-/urologist/salary",
+    },
+    benchmarks: [
+      {
+        source: "Marit 2026",
+        amount: "$619,803 average / $600,000 median",
+        details: {
+          en: "281 salaries; live peer-reported salary data",
+          zh: "281 份薪资；实时同行上报薪资数据",
+        },
+        href: "https://www.marithealth.com/o/-/urologist/salary",
+      },
+      {
+        source: "Model input",
+        amount: "$620,000 model benchmark",
+        details: {
+          en: "rounded from current Marit average",
+          zh: "由当前 Marit 平均值四舍五入",
+        },
+        href: "https://www.marithealth.com/o/-/urologist/salary",
+      },
+    ],
+    pathCaveat: {
+      text: {
+        en: "Urology compensation varies with robotics, oncology, stones, infertility, and high-volume procedural practice. This model uses the fastest general-urology route and a conservative mature attending input below current live average pay.",
+        zh: "泌尿科收入会随机器人手术、肿瘤、结石、不孕不育和高量操作型执业而明显变化。本模型采用最快普通泌尿科路径，成熟主治输入值低于当前实时平均薪资。",
+      },
+      source: {
+        label: "Marit Urologist salary data",
+        href: "https://www.marithealth.com/o/-/urologist/salary",
+      },
+    },
+  },
+  {
     id: "dermatology",
     labels: {
       en: "Dermatology",
@@ -267,9 +422,12 @@ const SPECIALTIES: readonly Specialty[] = [
         href: "https://www.medscape.com/slideshow/2025-compensation-dermatologist-6018110",
       },
       {
-        source: "MGMA 2025",
+        source: "Panacea Financial 2025",
         amount: "$530,700",
-        details: { en: "median total comp", zh: "总薪酬中位数" },
+        details: {
+          en: "median total comp, citing MGMA",
+          zh: "总薪酬中位数，引用 MGMA",
+        },
         href: "https://panaceafinancial.com/resources/what-is-the-average-dermatologist-salary/",
       },
       {
@@ -437,6 +595,430 @@ const SPECIALTIES: readonly Specialty[] = [
   },
 ] as const;
 
+const LOCALIZED_SPECIALTY_LABELS: Partial<
+  Record<InterfaceLocale, Record<string, string>>
+> = {
+  zhTW: {
+    "internal-medicine": "內科",
+    "family-medicine": "家庭醫學科",
+    psychiatry: "精神醫學科",
+    "general-surgery": "一般外科",
+    anesthesiology: "麻醉科",
+    "orthopaedic-surgery": "骨科",
+    "plastic-surgery": "整形外科",
+    urology: "泌尿科",
+    dermatology: "皮膚科",
+    pathology: "病理科",
+    "obstetrics-gynecology": "婦產科",
+    pediatrics: "兒科",
+  },
+  zhHK: {
+    "internal-medicine": "內科",
+    "family-medicine": "家庭醫學",
+    psychiatry: "精神科",
+    "general-surgery": "外科",
+    anesthesiology: "麻醉科",
+    "orthopaedic-surgery": "骨科",
+    "plastic-surgery": "整形外科",
+    urology: "泌尿外科",
+    dermatology: "皮膚科",
+    pathology: "病理科",
+    "obstetrics-gynecology": "婦產科",
+    pediatrics: "兒科",
+  },
+  hi: {
+    "internal-medicine": "आंतरिक चिकित्सा",
+    "family-medicine": "पारिवारिक चिकित्सा",
+    psychiatry: "मनोचिकित्सा",
+    "general-surgery": "सामान्य शल्य चिकित्सा",
+    anesthesiology: "एनेस्थीसियोलॉजी",
+    "orthopaedic-surgery": "अस्थि रोग",
+    "plastic-surgery": "प्लास्टिक सर्जरी",
+    urology: "मूत्र रोग",
+    dermatology: "त्वचा रोग",
+    pathology: "पैथोलॉजी",
+    "obstetrics-gynecology": "प्रसूति एवं स्त्री रोग",
+    pediatrics: "बाल रोग",
+  },
+  ur: {
+    "internal-medicine": "طب داخلی",
+    "family-medicine": "خاندانی طب",
+    psychiatry: "نفسیات",
+    "general-surgery": "عمومی جراحی",
+    anesthesiology: "علم التخدیر",
+    "orthopaedic-surgery": "ہڈی و جوڑ",
+    "plastic-surgery": "پلاسٹک سرجری",
+    urology: "امراضِ بول و تناسل",
+    dermatology: "امراضِ جلد",
+    pathology: "پیتھالوجی",
+    "obstetrics-gynecology": "امراضِ نسواں و زچگی",
+    pediatrics: "طب اطفال",
+  },
+};
+
+const LOCALIZED_ATTENDING_PATHS: Partial<
+  Record<InterfaceLocale, Record<string, string>>
+> = {
+  hi: {
+    "internal-medicine":
+      "आंतरिक चिकित्सा डॉक्टर के रूप में outpatient primary care, hospitalist, या hybrid IM roles में independent practice शुरू होती है",
+    "family-medicine":
+      "पारिवारिक चिकित्सा डॉक्टर के रूप में outpatient primary care, urgent care, या hospital-employed primary care roles में independent practice शुरू होती है",
+    psychiatry:
+      "psychiatrist के रूप में outpatient, inpatient, telepsychiatry, या mixed clinical roles में independent practice शुरू होती है",
+    "general-surgery":
+      "general surgeon के रूप में broad preoperative, operative, और postoperative care manage करते हुए independent practice शुरू होती है",
+    anesthesiology:
+      "anesthesiologist के रूप में operating room, perioperative, call-based, या hospital-employed anesthesia roles में independent practice शुरू होती है",
+    "orthopaedic-surgery":
+      "orthopaedic surgeon के रूप में general orthopaedics, trauma, sports, joint, spine-adjacent, या group-practice roles में independent practice शुरू होती है",
+    "plastic-surgery":
+      "plastic surgeon के रूप में reconstructive, cosmetic, hand-adjacent, academic, hospital-employed, group, या private-practice roles में independent practice शुरू होती है",
+    urology:
+      "general urologist के रूप में office, endoscopic, hospital-employed, group, या private-practice urology roles में independent practice शुरू होती है",
+    dermatology:
+      "dermatologist के रूप में medical, procedural, cosmetic, group, या solo-practice dermatology roles में independent practice शुरू होती है",
+    pathology:
+      "pathologist के रूप में hospital, reference-laboratory, या group-practice settings में anatomic और clinical pathology cases sign out करते हुए independent practice शुरू होती है",
+    "obstetrics-gynecology":
+      "generalist OB-GYN के रूप में prenatal care, labor and delivery, gynecologic surgery, और routine women's health provide करते हुए independent practice शुरू होती है",
+    pediatrics:
+      "general pediatrician के रूप में बच्चों के outpatient primary care, clinic, group-practice, या hospital-employed roles में independent practice शुरू होती है",
+  },
+  ur: {
+    "internal-medicine":
+      "طب داخلی ڈاکٹر کے طور پر outpatient primary care، hospitalist، یا hybrid IM roles میں independent practice شروع ہوتی ہے",
+    "family-medicine":
+      "خاندانی طب ڈاکٹر کے طور پر outpatient primary care، urgent care، یا hospital-employed primary care roles میں independent practice شروع ہوتی ہے",
+    psychiatry:
+      "psychiatrist کے طور پر outpatient، inpatient، telepsychiatry، یا mixed clinical roles میں independent practice شروع ہوتی ہے",
+    "general-surgery":
+      "general surgeon کے طور پر broad preoperative، operative، اور postoperative care manage کرتے ہوئے independent practice شروع ہوتی ہے",
+    anesthesiology:
+      "anesthesiologist کے طور پر operating room، perioperative، call-based، یا hospital-employed anesthesia roles میں independent practice شروع ہوتی ہے",
+    "orthopaedic-surgery":
+      "orthopaedic surgeon کے طور پر general orthopaedics، trauma، sports، joint، spine-adjacent، یا group-practice roles میں independent practice شروع ہوتی ہے",
+    "plastic-surgery":
+      "plastic surgeon کے طور پر reconstructive، cosmetic، hand-adjacent، academic، hospital-employed، group، یا private-practice roles میں independent practice شروع ہوتی ہے",
+    urology:
+      "general urologist کے طور پر office، endoscopic، hospital-employed، group، یا private-practice urology roles میں independent practice شروع ہوتی ہے",
+    dermatology:
+      "dermatologist کے طور پر medical، procedural، cosmetic، group، یا solo-practice dermatology roles میں independent practice شروع ہوتی ہے",
+    pathology:
+      "pathologist کے طور پر hospital، reference-laboratory، یا group-practice settings میں anatomic اور clinical pathology cases sign out کرتے ہوئے independent practice شروع ہوتی ہے",
+    "obstetrics-gynecology":
+      "generalist OB-GYN کے طور پر prenatal care، labor and delivery، gynecologic surgery، اور routine women's health provide کرتے ہوئے independent practice شروع ہوتی ہے",
+    pediatrics:
+      "general pediatrician کے طور پر بچوں کی outpatient primary care، clinic، group-practice، یا hospital-employed roles میں independent practice شروع ہوتی ہے",
+  },
+};
+
+const TRADITIONAL_MEDICAL_REPLACEMENTS: readonly [string, string][] = [
+  ["采用", "採用"],
+  ["进入", "進入"],
+  ["路径", "路徑"],
+  ["独立执业", "獨立執業"],
+  ["独立管理", "獨立管理"],
+  ["执业经济", "執業經濟"],
+  ["执业", "執業"],
+  ["住院医", "住院醫"],
+  ["医生", "醫生"],
+  ["医学", "醫學"],
+  ["医疗", "醫療"],
+  ["门诊", "門診"],
+  ["基础", "基礎"],
+  ["岗位", "崗位"],
+  ["医院", "醫院"],
+  ["雇佣", "雇用"],
+  ["远程", "遠程"],
+  ["临床", "臨床"],
+  ["术前", "術前"],
+  ["手术", "手術"],
+  ["术后", "術後"],
+  ["照护", "照護"],
+  ["围手术期", "圍手術期"],
+  ["普通内科", "普通內科"],
+  ["内科", "內科"],
+  ["皮肤科", "皮膚科"],
+  ["妇产科", "婦產科"],
+  ["儿科", "兒科"],
+  ["创伤", "創傷"],
+  ["运动", "運動"],
+  ["关节", "關節"],
+  ["相关", "相關"],
+  ["集团", "集團"],
+  ["诊所", "診所"],
+  ["薪资", "薪資"],
+  ["实时", "即時"],
+  ["同行上报", "同儕上報"],
+  ["数据", "資料"],
+  ["基准", "基準"],
+  ["中位数", "中位數"],
+  ["报告区间", "報告區間"],
+  ["报告", "報告"],
+  ["总薪酬", "總薪酬"],
+  ["低四分位", "低四分位"],
+  ["参考", "參考"],
+  ["当前", "目前"],
+  ["四舍五入", "四捨五入"],
+  ["亚专科", "次專科"],
+  ["所有权", "所有權"],
+  ["学术", "學術"],
+  ["高于", "高於"],
+  ["低于", "低於"],
+  ["继续", "繼續"],
+  ["开始", "開始"],
+  ["结束后", "結束後"],
+  ["训练", "訓練"],
+  ["培训", "訓練"],
+  ["一个", "一個"],
+  ["多个", "多個"],
+  ["多数人", "多數人"],
+  ["上岗", "上崗"],
+  ["约", "約"],
+  ["作为", "作為"],
+  ["差异", "差異"],
+  ["私营", "私營"],
+  ["项目组合", "項目組合"],
+  ["实际", "實際"],
+  ["终身", "終身"],
+  ["回报", "回報"],
+  ["这里", "這裡"],
+  ["计算", "計算"],
+  ["对", "對"],
+  ["让", "讓"],
+  ["内镜", "內鏡"],
+  ["机器人", "機器人"],
+  ["肿瘤", "腫瘤"],
+  ["结石", "結石"],
+  ["随", "隨"],
+  ["明显", "明顯"],
+  ["变化", "變化"],
+  ["输入", "輸入"],
+  ["个人", "個人"],
+  ["开设", "開設"],
+  ["买入", "買入"],
+  ["分红", "分紅"],
+  ["实验室", "實驗室"],
+  ["环境", "環境"],
+  ["签发", "簽發"],
+  ["与", "與"],
+  ["虽然", "雖然"],
+  ["读", "讀"],
+  ["调查", "調查"],
+  ["计划", "計畫"],
+  ["产前", "產前"],
+  ["分娩接生", "接生"],
+  ["检查", "檢查"],
+  ["妇科", "婦科"],
+  ["常规", "常規"],
+  ["女性", "女性"],
+  ["儿童", "兒童"],
+  ["币", "幣"],
+  ["货", "貨"],
+  ["迟", "遲"],
+  ["计", "計"],
+  ["输", "輸"],
+  ["选", "選"],
+  ["择", "擇"],
+  ["范", "範"],
+  ["围", "圍"],
+  ["击", "擊"],
+  ["岁", "歲"],
+  ["税", "稅"],
+  ["预", "預"],
+  ["损", "損"],
+  ["数", "數"],
+  ["据", "據"],
+  ["总", "總"],
+  ["来", "來"],
+  ["详", "詳"],
+  ["采", "採"],
+  ["进", "進"],
+  ["独", "獨"],
+  ["业", "業"],
+  ["径", "徑"],
+  ["设", "設"],
+  ["国", "國"],
+  ["资", "資"],
+  ["调", "調"],
+  ["仅", "僅"],
+  ["经", "經"],
+  ["签", "簽"],
+  ["证", "證"],
+  ["续", "續"],
+  ["执", "執"],
+  ["轮", "輪"],
+  ["试", "試"],
+  ["请", "請"],
+  ["划", "劃"],
+  ["认", "認"],
+  ["简", "簡"],
+  ["长", "長"],
+  ["拟", "擬"],
+  ["确", "確"],
+  ["结", "結"],
+  ["链", "鏈"],
+  ["页", "頁"],
+  ["实", "實"],
+  ["报", "報"],
+  ["显", "顯"],
+  ["样", "樣"],
+  ["变", "變"],
+  ["开", "開"],
+  ["统", "統"],
+  ["为", "為"],
+  ["换", "換"],
+  ["汇", "匯"],
+  ["义", "義"],
+  ["额", "額"],
+  ["议", "議"],
+  ["专", "專"],
+  ["区", "區"],
+  ["间", "間"],
+  ["内", "內"],
+  ["医", "醫"],
+  ["门", "門"],
+  ["诊", "診"],
+  ["础", "礎"],
+  ["疗", "療"],
+  ["岗", "崗"],
+  ["佣", "傭"],
+  ["远", "遠"],
+  ["临", "臨"],
+  ["术", "術"],
+  ["创", "創"],
+  ["伤", "傷"],
+  ["运", "運"],
+  ["关", "關"],
+  ["团", "團"],
+  ["亚", "亞"],
+  ["权", "權"],
+  ["异", "異"],
+  ["学", "學"],
+  ["于", "於"],
+  ["后", "後"],
+  ["营", "營"],
+  ["镜", "鏡"],
+  ["肤", "膚"],
+  ["个", "個"],
+  ["买", "買"],
+  ["项", "項"],
+  ["红", "紅"],
+  ["终", "終"],
+  ["虽", "雖"],
+  ["训", "訓"],
+  ["会", "會"],
+  ["里", "裡"],
+  ["际", "際"],
+  ["环", "環"],
+  ["护", "護"],
+  ["发", "發"],
+  ["验", "驗"],
+  ["机", "機"],
+  ["组", "組"],
+  ["儿", "兒"],
+  ["妇", "婦"],
+  ["产", "產"],
+  ["检", "檢"],
+  ["规", "規"],
+];
+
+function traditionalizeMedicalText(text: string) {
+  return TRADITIONAL_MEDICAL_REPLACEMENTS.reduce(
+    (current, [from, to]) => current.replaceAll(from, to),
+    text,
+  );
+}
+
+function specialtyContentLocaleFor(interfaceLocale: InterfaceLocale): Locale {
+  return interfaceLocale === "zh" ||
+    interfaceLocale === "zhTW" ||
+    interfaceLocale === "zhHK"
+    ? "zh"
+    : "en";
+}
+
+function specialtyLabelFor(
+  specialty: Specialty,
+  interfaceLocale: InterfaceLocale,
+  contentLocale: Locale,
+) {
+  return (
+    LOCALIZED_SPECIALTY_LABELS[interfaceLocale]?.[specialty.id] ??
+    specialty.labels[contentLocale]
+  );
+}
+
+function localizedAttendingPathFor(
+  specialty: Specialty,
+  interfaceLocale: InterfaceLocale,
+  contentLocale: Locale,
+) {
+  const localized = LOCALIZED_ATTENDING_PATHS[interfaceLocale]?.[specialty.id];
+  if (localized) {
+    return localized;
+  }
+
+  const path = specialty.attendingPaths[contentLocale];
+  if (interfaceLocale === "zhTW" || interfaceLocale === "zhHK") {
+    return traditionalizeMedicalText(path);
+  }
+
+  return path;
+}
+
+function localizedPathCaveatFor(
+  specialty: Specialty,
+  interfaceLocale: InterfaceLocale,
+  contentLocale: Locale,
+) {
+  const caveat = specialty.pathCaveat?.text[contentLocale];
+  if (!caveat) {
+    return null;
+  }
+
+  if (interfaceLocale === "zhTW" || interfaceLocale === "zhHK") {
+    return traditionalizeMedicalText(caveat);
+  }
+
+  return caveat;
+}
+
+function benchmarkDetailFor(
+  benchmark: Benchmark,
+  interfaceLocale: InterfaceLocale,
+  contentLocale: Locale,
+) {
+  const detail = benchmark.details?.[contentLocale];
+  if (!detail) {
+    return "";
+  }
+
+  if (interfaceLocale === "zhTW" || interfaceLocale === "zhHK") {
+    return traditionalizeMedicalText(detail);
+  }
+
+  return detail;
+}
+
+function htmlLanguageFor(interfaceLocale: InterfaceLocale) {
+  switch (interfaceLocale) {
+    case "ur":
+      return "ur-PK";
+    case "hi":
+      return "hi-IN";
+    case "zhTW":
+      return "zh-TW";
+    case "zhHK":
+      return "zh-HK";
+    case "zh":
+      return "zh-CN";
+    case "en":
+      return "en";
+  }
+}
+
 function compensationForYear(basePay: number, year: number) {
   return basePay * Math.pow(1 + ANNUAL_GROWTH, year - BASE_YEAR);
 }
@@ -448,10 +1030,11 @@ function matchYearOptions() {
   );
 }
 
-function birthYearOptions() {
-  const start = BIRTH_YEAR_DEFAULT - BIRTH_YEAR_SPREAD;
+function birthYearOptions(detectedYear: number) {
+  const start = detectedYear - MAX_AGE;
+  const end = detectedYear - MIN_AGE;
   return Array.from(
-    { length: BIRTH_YEAR_SPREAD * 2 + 1 },
+    { length: end - start + 1 },
     (_, index) => start + index,
   );
 }
@@ -521,13 +1104,27 @@ export default function Home() {
   const [generated, setGenerated] = useState(false);
 
   const selectedCurrency = CURRENCIES[currencyCode];
-  const locale = localeForCurrency(selectedCurrency);
-  const copy = COPY[locale];
+  const interfaceLocale = localeForCurrency(selectedCurrency);
+  const specialtyContentLocale = specialtyContentLocaleFor(interfaceLocale);
+  const copy = COPY[interfaceLocale];
   const selectedSpecialty =
     SPECIALTIES.find((specialty) => specialty.id === specialtyId) ??
     SPECIALTIES[0];
-  const selectedSpecialtyLabel = selectedSpecialty.labels[locale];
-  const selectedSpecialtyPath = selectedSpecialty.attendingPaths[locale];
+  const selectedSpecialtyLabel = specialtyLabelFor(
+    selectedSpecialty,
+    interfaceLocale,
+    specialtyContentLocale,
+  );
+  const selectedSpecialtyPath = localizedAttendingPathFor(
+    selectedSpecialty,
+    interfaceLocale,
+    specialtyContentLocale,
+  );
+  const selectedSpecialtyPathCaveat = localizedPathCaveatFor(
+    selectedSpecialty,
+    interfaceLocale,
+    specialtyContentLocale,
+  );
   const parsedBirthYear = Number.parseInt(birthYear, 10);
   const parsedMatchYear = Number.parseInt(earliestMatchYear, 10);
   const currentAge =
@@ -560,8 +1157,8 @@ export default function Home() {
   const delayedScenarios = scenarios.slice(1);
   const isValid =
     currentAge !== null &&
-    currentAge >= 18 &&
-    currentAge <= 65 &&
+    currentAge >= MIN_AGE &&
+    currentAge <= MAX_AGE &&
     parsedMatchYear >= MATCH_YEAR_MIN &&
     parsedMatchYear <= MATCH_YEAR_MAX;
   const hasGeneratedValidResult = generated && isValid;
@@ -575,42 +1172,38 @@ export default function Home() {
     ];
 
   return (
-    <main className="min-h-screen bg-[#f7f9fb] text-slate-950">
+    <main
+      className="min-h-screen bg-[#f7f9fb] text-slate-950"
+      dir={interfaceLocale === "ur" ? "rtl" : "ltr"}
+      lang={htmlLanguageFor(interfaceLocale)}
+    >
       <div className="mx-auto flex w-full max-w-7xl flex-col gap-8 px-5 py-6 sm:px-8 lg:px-10">
-        <header className="relative border-b border-slate-200 pb-5">
-          <div className="pr-28 sm:pr-36">
-            <p className="text-sm font-semibold text-[#1b6f83]">
-              {selectedSpecialtyLabel}
-            </p>
-            <h1 className="mt-1 text-3xl font-semibold tracking-normal text-slate-950 sm:text-4xl">
-              {copy.title}
-            </h1>
-          </div>
-          <div className="absolute right-0 top-0">
-            <div
-              aria-label={copy.currencyAria}
-              className="inline-flex rounded-full border border-slate-300 bg-white p-0.5 text-xs font-semibold shadow-sm"
-              role="group"
-            >
-              {Object.values(CURRENCIES).map((currencyOption, index) => {
-                const active = currencyOption.code === currencyCode;
-
-                return (
-                  <button
-                    type="button"
-                    aria-pressed={active}
-                    className={`rounded-full px-2.5 py-1 transition sm:px-3 ${
-                      active
-                        ? "bg-[#083d4b] text-white"
-                        : "text-slate-600 hover:bg-slate-100 hover:text-slate-950"
-                    }`}
-                    key={currencyOption.code}
-                    onClick={() => setCurrencyCode(currencyOption.code)}
-                  >
-                    {copy.currencyLabels[index]}
-                  </button>
-                );
-              })}
+        <header className="border-b border-slate-200 pb-5">
+          <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
+            <div className="min-w-0">
+              <h1 className="text-3xl font-semibold tracking-normal text-slate-950 sm:text-4xl">
+                {copy.title}
+              </h1>
+            </div>
+            <div className="w-full sm:w-64">
+              <label className="block">
+                <span className="text-xs font-semibold uppercase tracking-normal text-slate-500">
+                  {copy.currencyAria}
+                </span>
+                <select
+                  className="mt-1 w-full rounded-lg border border-slate-300 bg-white px-3 py-2.5 text-sm font-medium text-slate-950 outline-none transition focus:border-[#1b6f83] focus:ring-4 focus:ring-[#1b6f83]/10"
+                  onChange={(event) =>
+                    setCurrencyCode(event.target.value as CurrencyCode)
+                  }
+                  value={currencyCode}
+                >
+                  {Object.values(CURRENCIES).map((currencyOption, index) => (
+                    <option key={currencyOption.code} value={currencyOption.code}>
+                      {copy.currencyLabels[index]}
+                    </option>
+                  ))}
+                </select>
+              </label>
             </div>
           </div>
           <p className="mt-4 max-w-2xl text-sm leading-6 text-slate-600">
@@ -639,7 +1232,11 @@ export default function Home() {
                 >
                   {SPECIALTIES.map((specialty) => (
                     <option key={specialty.id} value={specialty.id}>
-                      {specialty.labels[locale]}
+                      {specialtyLabelFor(
+                        specialty,
+                        interfaceLocale,
+                        specialtyContentLocale,
+                      )}
                     </option>
                   ))}
                 </select>
@@ -657,7 +1254,7 @@ export default function Home() {
                   }}
                   value={birthYear}
                 >
-                  {birthYearOptions().map((year) => (
+                  {birthYearOptions(detectedYear).map((year) => (
                     <option key={year} value={year}>
                       {year}
                     </option>
@@ -797,19 +1394,22 @@ export default function Home() {
         </section>
 
         <footer className="rounded-lg border border-slate-200 bg-white p-5 text-sm leading-6 text-slate-700 shadow-sm">
-          <button
-            type="button"
-            aria-expanded={sourcesOpen}
-            onClick={() => setSourcesOpen((open) => !open)}
-            className="flex w-full items-center justify-between gap-4 text-left"
-          >
-            <h2 className="text-lg font-semibold text-slate-950">
-              {copy.footerTitle}
-            </h2>
-            <span className="shrink-0 text-sm font-medium text-[#1b6f83] underline-offset-4 hover:underline">
-              {sourcesOpen ? copy.hideDetails : copy.showDetails}
-            </span>
-          </button>
+          <h2>
+            <button
+              type="button"
+              aria-expanded={sourcesOpen}
+              aria-controls="sources-details"
+              onClick={() => setSourcesOpen((open) => !open)}
+              className="flex w-full items-center justify-between gap-4 text-left"
+            >
+              <span className="text-lg font-semibold text-slate-950">
+                {copy.footerTitle}
+              </span>
+              <span className="shrink-0 text-sm font-medium text-[#1b6f83] underline-offset-4 hover:underline">
+                {sourcesOpen ? copy.hideDetails : copy.showDetails}
+              </span>
+            </button>
+          </h2>
           <p className="mt-3 text-sm leading-6 text-slate-600">
             {copy.footerSummary}
           </p>
@@ -817,8 +1417,7 @@ export default function Home() {
             {copy.footerSummaryDisclaimer}
           </p>
           {sourcesOpen ? (
-          <>
-          <div className="mt-4 grid gap-4 lg:grid-cols-2">
+          <div id="sources-details" className="mt-4 grid gap-4 lg:grid-cols-2">
             <div>
               <h3 className="font-semibold text-slate-950">
                 {copy.coreAssumptions}
@@ -834,19 +1433,19 @@ export default function Home() {
                   >
                     {copy.residencyLink(selectedSpecialtyLabel)}
                   </a>
-                  {locale === "zh" ? "。" : "."}
+                  {sentenceEndFor("", interfaceLocale)}
                 </li>
                 <li>
                   {copy.yearAfter(selectedSpecialty.residencyYears + 1)}
-                  {locale === "zh" ? "" : " "}
+                  {specialtyContentLocale === "zh" ? "" : " "}
                   {selectedSpecialtyPath}
-                  {sentenceEndFor(selectedSpecialtyPath, locale)}
-                  {locale === "zh" ? "" : " "}
+                  {sentenceEndFor(selectedSpecialtyPath, interfaceLocale)}
+                  {specialtyContentLocale === "zh" ? "" : " "}
                   {copy.noFellowship}
                 </li>
-                {selectedSpecialty.pathCaveat ? (
+                {selectedSpecialtyPathCaveat && selectedSpecialty.pathCaveat ? (
                   <li className="text-slate-500">
-                    {selectedSpecialty.pathCaveat.text[locale]}{" "}
+                    {selectedSpecialtyPathCaveat}{" "}
                     <a
                       className="text-[#0f6578] underline-offset-4 hover:underline"
                       href={selectedSpecialty.pathCaveat.source.href}
@@ -874,7 +1473,7 @@ export default function Home() {
                   >
                     {copy.aamcAverage}
                   </a>
-                  .
+                  {sentenceEndFor("", interfaceLocale)}
                 </li>
                 <li>
                   {copy.pgyLadder}
@@ -901,22 +1500,28 @@ export default function Home() {
                 <li>
                   {copy.crossChecked}
                   <ul className="mt-1 space-y-0.5 pl-4">
-                    {selectedSpecialty.benchmarks.map((benchmark) => (
-                      <li key={benchmark.source}>
-                        <a
-                          className="text-[#0f6578] underline-offset-4 hover:underline"
-                          href={benchmark.href}
-                          rel="noreferrer"
-                          target="_blank"
-                        >
-                          {benchmark.source}
-                        </a>{" "}
-                        {benchmark.amount}
-                        {benchmark.details?.[locale]
-                          ? ` (${benchmark.details[locale]})`
-                          : ""}
-                      </li>
-                    ))}
+                    {selectedSpecialty.benchmarks.map((benchmark) => {
+                      const detail = benchmarkDetailFor(
+                        benchmark,
+                        interfaceLocale,
+                        specialtyContentLocale,
+                      );
+
+                      return (
+                        <li key={benchmark.source}>
+                          <a
+                            className="text-[#0f6578] underline-offset-4 hover:underline"
+                            href={benchmark.href}
+                            rel="noreferrer"
+                            target="_blank"
+                          >
+                            {benchmark.source}
+                          </a>{" "}
+                          {benchmark.amount}
+                          {detail ? ` (${detail})` : ""}
+                        </li>
+                      );
+                    })}
                   </ul>
                 </li>
                 <li>
@@ -929,7 +1534,7 @@ export default function Home() {
                   >
                     {copy.blsOews}
                   </a>
-                  .
+                  {sentenceEndFor("", interfaceLocale)}
                 </li>
                 <li>
                   {copy.annualGrowth}{" "}
@@ -945,22 +1550,21 @@ export default function Home() {
                 </li>
                 <li>
                   {copy.currencyDisplay}{" "}
-                  {USD_TO_CNY.toFixed(1)}, {copy.roundedFrom}{" "}
+                  {CURRENCY_RATE_SUMMARY}. {copy.roundedFrom}{" "}
                   <a
                     className="text-[#0f6578] underline-offset-4 hover:underline"
-                    href="https://www.chinamoney.com.cn/english/hombtbrrthdt/"
+                    href="https://open.er-api.com/v6/latest/USD"
                     rel="noreferrer"
                     target="_blank"
                   >
                     {copy.cfetsRate}
                   </a>
-                  .
+                  {sentenceEndFor("", interfaceLocale)}
                 </li>
                 <li>{copy.nominalPreTax}</li>
               </ul>
             </div>
           </div>
-          </>
           ) : null}
         </footer>
 
