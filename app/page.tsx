@@ -238,6 +238,63 @@ const SPECIALTIES: readonly Specialty[] = [
     ],
   },
   {
+    id: "radiology",
+    labels: {
+      en: "Radiology",
+      zh: "放射科",
+    },
+    residencyYears: 5,
+    attendingPaths: {
+      en: "Independent practice begins as a general diagnostic radiologist in hospital, outpatient imaging center, teleradiology, group, or private-practice roles.",
+      zh: "以普通诊断放射科医生身份在医院、门诊影像中心、远程放射、集团诊所或私营执业岗位独立执业",
+    },
+    attendingRampBasePay: [450_000, 500_000, 550_000],
+    trainingSource: {
+      label: "ABR Diagnostic Radiology certification requirements",
+      href: "https://www.theabr.org/get-certified/diagnostic-radiology/",
+    },
+    salarySource: {
+      label: "Marit Radiologist salary data",
+      href: "https://www.marithealth.com/o/-/radiologist/salary",
+    },
+    benchmarks: [
+      {
+        source: "Doximity 2025",
+        amount: "$571,749",
+        details: {
+          en: "general radiology average; interventional radiology is reported separately",
+          zh: "普通放射科平均薪酬；介入放射科另行统计",
+        },
+        href: "https://www.doximity.com/reports/physician-compensation-report/2025",
+      },
+      {
+        source: "Medscape 2025",
+        amount: "$526,000",
+        details: { en: "radiologist average", zh: "放射科医生平均薪酬" },
+        href: "https://www.medscape.com/slideshow/2025-compensation-overview-6018103",
+      },
+      {
+        source: "Marit 2026",
+        amount: "$695,627 average / $661,833 median",
+        details: {
+          en: "294 salaries; $550,020 25th percentile; live peer-reported total compensation as of August 10, 2026",
+          zh: "294 份薪资；$550,020 低四分位；截至 2026 年 8 月 10 日的实时同行上报总薪酬",
+        },
+        href: "https://www.marithealth.com/o/-/radiologist/salary",
+      },
+    ],
+    pathCaveat: {
+      text: {
+        en: "Diagnostic Radiology is five postgraduate years in this model: one clinical year plus four DR years. Fellowship is not required for the standard general-DR path, but fellowship uptake is very high, so many radiologists start attending practice later. This model uses the fastest route: general diagnostic radiology practice immediately after residency.",
+        zh: "本模型中的诊断放射科培训共计 5 个研究生医学教育年度：1 年临床基础训练加 4 年诊断放射科训练。普通诊断放射科路径不要求 fellowship，但实际继续 fellowship 的比例很高，因此很多医生会更晚开始主治工作。本模型采用最快路径：完成住院医培训后立即以普通诊断放射科医生身份执业。",
+      },
+      source: {
+        label: "Hicks et al. 2024 fellowship survey (PubMed)",
+        href: "https://pubmed.ncbi.nlm.nih.gov/38302302/",
+      },
+    },
+  },
+  {
     id: "orthopaedic-surgery",
     labels: {
       en: "Orthopaedic Surgery",
@@ -604,6 +661,7 @@ const LOCALIZED_SPECIALTY_LABELS: Partial<
     psychiatry: "精神醫學科",
     "general-surgery": "一般外科",
     anesthesiology: "麻醉科",
+    radiology: "放射診斷科",
     "orthopaedic-surgery": "骨科",
     "plastic-surgery": "整形外科",
     urology: "泌尿科",
@@ -618,6 +676,7 @@ const LOCALIZED_SPECIALTY_LABELS: Partial<
     psychiatry: "精神科",
     "general-surgery": "外科",
     anesthesiology: "麻醉科",
+    radiology: "放射科",
     "orthopaedic-surgery": "骨科",
     "plastic-surgery": "整形外科",
     urology: "泌尿外科",
@@ -632,6 +691,7 @@ const LOCALIZED_SPECIALTY_LABELS: Partial<
     psychiatry: "मनोचिकित्सा",
     "general-surgery": "सामान्य शल्य चिकित्सा",
     anesthesiology: "एनेस्थीसियोलॉजी",
+    radiology: "नैदानिक रेडियोलॉजी",
     "orthopaedic-surgery": "अस्थि रोग",
     "plastic-surgery": "प्लास्टिक सर्जरी",
     urology: "मूत्र रोग",
@@ -646,6 +706,7 @@ const LOCALIZED_SPECIALTY_LABELS: Partial<
     psychiatry: "نفسیات",
     "general-surgery": "عمومی جراحی",
     anesthesiology: "علم التخدیر",
+    radiology: "تشخیصی ریڈیولوجی",
     "orthopaedic-surgery": "ہڈی و جوڑ",
     "plastic-surgery": "پلاسٹک سرجری",
     urology: "امراضِ بول و تناسل",
@@ -670,6 +731,8 @@ const LOCALIZED_ATTENDING_PATHS: Partial<
       "general surgeon के रूप में broad preoperative, operative, और postoperative care manage करते हुए independent practice शुरू होती है",
     anesthesiology:
       "anesthesiologist के रूप में operating room, perioperative, call-based, या hospital-employed anesthesia roles में independent practice शुरू होती है",
+    radiology:
+      "diagnostic radiologist के रूप में hospital, outpatient imaging center, teleradiology, group, या private-practice roles में independent practice शुरू होती है",
     "orthopaedic-surgery":
       "orthopaedic surgeon के रूप में general orthopaedics, trauma, sports, joint, spine-adjacent, या group-practice roles में independent practice शुरू होती है",
     "plastic-surgery":
@@ -696,6 +759,8 @@ const LOCALIZED_ATTENDING_PATHS: Partial<
       "general surgeon کے طور پر broad preoperative، operative، اور postoperative care manage کرتے ہوئے independent practice شروع ہوتی ہے",
     anesthesiology:
       "anesthesiologist کے طور پر operating room، perioperative، call-based، یا hospital-employed anesthesia roles میں independent practice شروع ہوتی ہے",
+    radiology:
+      "diagnostic radiologist کے طور پر hospital، outpatient imaging center، teleradiology، group، یا private-practice roles میں independent practice شروع ہوتی ہے",
     "orthopaedic-surgery":
       "orthopaedic surgeon کے طور پر general orthopaedics، trauma، sports، joint، spine-adjacent، یا group-practice roles میں independent practice شروع ہوتی ہے",
     "plastic-surgery":
@@ -714,6 +779,7 @@ const LOCALIZED_ATTENDING_PATHS: Partial<
 };
 
 const TRADITIONAL_MEDICAL_REPLACEMENTS: readonly [string, string][] = [
+  ["诊断", "診斷"],
   ["采用", "採用"],
   ["进入", "進入"],
   ["路径", "路徑"],

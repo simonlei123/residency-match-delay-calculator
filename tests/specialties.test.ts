@@ -28,7 +28,7 @@ describe("specialty data", () => {
       .map((match) => match[1])
       .sort();
 
-    assert.equal(specialtyIds.length, 12);
+    assert.equal(specialtyIds.length, 13);
     assert.deepEqual(localizedAttendingPathIdsFor("hi"), specialtyIds);
     assert.deepEqual(localizedAttendingPathIdsFor("ur"), specialtyIds);
   });
@@ -139,5 +139,34 @@ describe("specialty data", () => {
     assert.match(pageSource, /\$620,000 model benchmark/);
     assert.match(pageSource, /robotics, oncology, stones, infertility, and high-volume procedural practice/);
     assert.match(pageSource, /机器人手术、肿瘤、结石、不孕不育和高量操作型执业/);
+  });
+
+  it("adds Radiology with a 5-year path and cross-checked compensation", () => {
+    const radiologyBlock = pageSource.match(
+      /id: "radiology",[\s\S]*?\n  \},\n  \{\n    id: "orthopaedic-surgery"/,
+    )?.[0];
+    assert.ok(radiologyBlock);
+
+    assert.match(radiologyBlock, /en: "Radiology"/);
+    assert.match(radiologyBlock, /zh: "放射科"/);
+    assert.match(radiologyBlock, /residencyYears: 5/);
+    assert.match(radiologyBlock, /ABR Diagnostic Radiology certification requirements/);
+    assert.match(radiologyBlock, /https:\/\/www\.theabr\.org\/get-certified\/diagnostic-radiology\//);
+    assert.match(radiologyBlock, /Marit Radiologist salary data/);
+    assert.match(radiologyBlock, /https:\/\/www\.marithealth\.com\/o\/-\/radiologist\/salary/);
+    assert.match(radiologyBlock, /attendingRampBasePay: \[450_000, 500_000, 550_000\]/);
+    assert.match(radiologyBlock, /\$571,749/);
+    assert.match(radiologyBlock, /\$526,000/);
+    assert.match(radiologyBlock, /\$695,627 average \/ \$661,833 median/);
+    assert.match(radiologyBlock, /294 salaries; \$550,020 25th percentile/);
+  });
+
+  it("explains Radiology fellowship uptake in English and Chinese", () => {
+    assert.match(pageSource, /fellowship uptake is very high/);
+    assert.match(pageSource, /five postgraduate years in this model/);
+    assert.match(pageSource, /fellowship 的比例很高/);
+    assert.match(pageSource, /1 年临床基础训练加 4 年诊断放射科训练/);
+    assert.match(pageSource, /Hicks et al\. 2024 fellowship survey/);
+    assert.match(pageSource, /https:\/\/pubmed\.ncbi\.nlm\.nih\.gov\/38302302\//);
   });
 });

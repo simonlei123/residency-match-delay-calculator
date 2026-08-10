@@ -78,7 +78,7 @@ describe("formatCurrency", () => {
 
     assert.match(
       normalizedReadme,
-      /Internal Medicine, Family Medicine, Psychiatry, General Surgery, Anesthesiology, Orthopaedic Surgery, Plastic Surgery, Urology, Dermatology, Pathology, Obstetrics & Gynecology, and Pediatrics/,
+      /Internal Medicine, Family Medicine, Psychiatry, General Surgery, Anesthesiology, Radiology, Orthopaedic Surgery, Plastic Surgery, Urology, Dermatology, Pathology, Obstetrics & Gynecology, and Pediatrics/,
     );
     assert.match(readmeSource, /USD primary/);
     assert.match(readmeSource, /CNY, CAD, PKR, TWD, HKD, and INR/);

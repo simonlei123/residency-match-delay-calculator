@@ -39,13 +39,17 @@ describe("calculator layout", () => {
     assert.match(pageSource, /zhTW:[\s\S]*?"family-medicine": "家庭醫學科"/);
     assert.match(pageSource, /zhTW:[\s\S]*?psychiatry: "精神醫學科"/);
     assert.match(pageSource, /zhTW:[\s\S]*?"general-surgery": "一般外科"/);
+    assert.match(pageSource, /zhTW:[\s\S]*?radiology: "放射診斷科"/);
     assert.match(pageSource, /zhHK:[\s\S]*?dermatology: "皮膚科"/);
     assert.doesNotMatch(pageSource, /皮膚及性病科/);
     assert.match(pageSource, /zhHK:[\s\S]*?urology: "泌尿外科"/);
+    assert.match(pageSource, /zhHK:[\s\S]*?radiology: "放射科"/);
     assert.match(pageSource, /hi:[\s\S]*?"internal-medicine": "आंतरिक चिकित्सा"/);
     assert.match(pageSource, /hi:[\s\S]*?"orthopaedic-surgery": "अस्थि रोग"/);
+    assert.match(pageSource, /hi:[\s\S]*?radiology: "नैदानिक रेडियोलॉजी"/);
     assert.match(pageSource, /ur:[\s\S]*?"internal-medicine": "طب داخلی"/);
     assert.match(pageSource, /ur:[\s\S]*?"orthopaedic-surgery": "ہڈی و جوڑ"/);
+    assert.match(pageSource, /ur:[\s\S]*?radiology: "تشخیصی ریڈیولوجی"/);
   });
 
   it("uses localized footer specialty paths and benchmark details", () => {
