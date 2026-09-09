@@ -1,172 +1,65 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { describe, it } from "node:test";
+import { SPECIALTIES } from "../lib/specialties.ts";
+import { localizedSpecialty } from "../lib/calculator-content.ts";
 
-const pageSource = readFileSync(new URL("../app/page.tsx", import.meta.url), {
-  encoding: "utf8",
-});
+// Independently transcribed from the Doximity 2026 Compensation by Specialty table.
+const EXPECTED = [
+  ["internal-medicine", 3, 339274], ["family-medicine", 3, 325040],
+  ["psychiatry", 4, 350786], ["general-surgery", 5, 501003],
+  ["anesthesiology", 4, 557131], ["radiology", 5, 609684],
+  ["orthopaedic-surgery", 5, 696852], ["plastic-surgery", 6, 625757],
+  ["urology", 5, 566740], ["dermatology", 4, 497509],
+  ["pathology", 4, 410039], ["obstetrics-gynecology", 4, 420859],
+  ["pediatrics", 3, 273665],
+];
 
-function localizedAttendingPathIdsFor(locale: "hi" | "ur") {
-  const localizedPathsBlock = pageSource.match(
-    /const LOCALIZED_ATTENDING_PATHS[\s\S]*?const TRADITIONAL_MEDICAL_REPLACEMENTS/,
-  )?.[0];
-  assert.ok(localizedPathsBlock, "LOCALIZED_ATTENDING_PATHS block exists");
-
-  const localeBlock = localizedPathsBlock.match(
-    new RegExp(`\\b${locale}: \\{([\\s\\S]*?)\\n  \\},`),
-  )?.[1];
-  assert.ok(localeBlock, `${locale} attending-path block exists`);
-
-  return [...localeBlock.matchAll(/(?:"([^"]+)"|([a-z][a-z-]*)):\s*"/g)]
-    .map((match) => match[1] ?? match[2])
-    .sort();
-}
-
-describe("specialty data", () => {
-  it("keeps Hindi and Urdu attending-path coverage in parity with every specialty", () => {
-    const specialtyIds = [...pageSource.matchAll(/\bid: "([^"]+)"/g)]
-      .map((match) => match[1])
-      .sort();
-
-    assert.equal(specialtyIds.length, 13);
-    assert.deepEqual(localizedAttendingPathIdsFor("hi"), specialtyIds);
-    assert.deepEqual(localizedAttendingPathIdsFor("ur"), specialtyIds);
+describe("verified specialty data", () => {
+  it("retains all 13 training durations and uses exact 2026 report averages", () => {
+    assert.deepEqual(SPECIALTIES.map((s) => [s.id, s.residencyYears, s.attendingAnnualPay]), EXPECTED);
+    for (const s of SPECIALTIES) {
+      assert.equal(s.salarySource.reportYear, 2026);
+      assert.equal(s.salarySource.dataYear, 2025);
+      assert.equal(s.salarySource.specialty, s.labels.en);
+      assert.equal(s.salarySource.href, "https://www.doximity.com/reports/physician-compensation-report/2026");
+      assert.ok(s.labels.zh && s.labels.en && s.trainingSource.href.startsWith("https://"));
+    }
   });
 
-  it("adds Dermatology with bilingual labels and source-backed assumptions", () => {
-    assert.match(pageSource, /id: "dermatology"/);
-    assert.match(pageSource, /en: "Dermatology"/);
-    assert.match(pageSource, /zh: "皮肤科"/);
-    assert.match(pageSource, /residencyYears: 4/);
-    assert.match(pageSource, /American Board of Dermatology/);
-    assert.match(pageSource, /Doximity 2025/);
-    assert.match(pageSource, /\$508,401/);
-    assert.match(pageSource, /Medscape 2025/);
-    assert.match(pageSource, /\$454,000/);
-    assert.match(pageSource, /Panacea Financial 2025/);
-    assert.match(pageSource, /\$530,700/);
-    assert.match(pageSource, /median total comp, citing MGMA/);
-    assert.match(pageSource, /总薪酬中位数，引用 MGMA/);
-    assert.match(pageSource, /Marit Dermatologist salary data/);
+  it("provides a localized label and actual attending path for all 13 specialties in every language", () => {
+    for (const locale of ["en", "zh", "zhTW", "zhHK", "hi", "ur"] as const) {
+      for (const specialty of SPECIALTIES) {
+        const content = localizedSpecialty(specialty, locale);
+        assert.equal(typeof content.label, "string", `${locale}.${specialty.id}.label`);
+        assert.equal(typeof content.path, "string", `${locale}.${specialty.id}.path`);
+        assert.ok(content.label.trim().length > 0, `${locale}.${specialty.id}.label`);
+        assert.ok(content.path.trim().length > 20, `${locale}.${specialty.id}.path`);
+        const expectedScript = locale === "hi" ? /[\u0900-\u097f]/
+          : locale === "ur" ? /[\u0600-\u06ff]/
+          : locale === "en" ? /[A-Za-z]/ : /[\u3400-\u9fff]/;
+        assert.match(content.label, expectedScript, `${locale}.${specialty.id}.label is localized`);
+        assert.match(content.path, expectedScript, `${locale}.${specialty.id}.path is localized`);
+      }
+    }
   });
 
-  it("explains dermatology clinic ownership upside in English and Chinese", () => {
-    assert.match(pageSource, /open or buy a solo practice/);
-    assert.match(pageSource, /conservative employed-style/);
-    assert.match(pageSource, /自己开设或买入诊所/);
-    assert.match(pageSource, /保守的雇佣制/);
+  it("names the actual integrated, AP/CP, generalist and diagnostic paths", () => {
+    const byId = Object.fromEntries(SPECIALTIES.map((s) => [s.id, s]));
+    assert.match(byId["internal-medicine"].attendingPaths.en, /general internist/);
+    assert.match(byId["radiology"].attendingPaths.en, /one clinical year and four Diagnostic Radiology years/);
+    assert.equal(byId["radiology"].salarySource.specialty, "Radiology");
+    assert.match(byId["plastic-surgery"].attendingPaths.en, /six-year integrated/);
+    assert.match(byId["orthopaedic-surgery"].attendingPaths.en, /general orthopaedic surgeon/);
+    assert.match(byId["pathology"].attendingPaths.en, /AP\/CP/);
+    assert.match(byId["urology"].attendingPaths.en, /five-year minimum/);
+    assert.equal(byId["urology"].trainingSource.href, "https://abu.org/residency-requirements/");
   });
 
-  it("adds Pathology with bilingual labels, 4-year AP/CP path, and verifiable benchmarks", () => {
-    assert.match(pageSource, /id: "pathology"/);
-    assert.match(pageSource, /en: "Pathology"/);
-    assert.match(pageSource, /zh: "病理科"/);
-    assert.match(pageSource, /American Board of Pathology AP\/CP/);
-    assert.match(pageSource, /Marit Pathologist salary data/);
-    assert.match(pageSource, /\$373,384/);
-    assert.match(pageSource, /\$388,000/);
-    assert.match(pageSource, /\$370,000 average/);
-  });
-
-  it("explains pathology fellowship majority in English and Chinese", () => {
-    assert.match(pageSource, /fellowship uptake is very high/);
-    assert.match(pageSource, /95% planned one or more subspecialty fellowships/);
-    assert.match(pageSource, /读 fellowship 的比例非常高/);
-    assert.match(pageSource, /住院医结束后立即执业/);
-  });
-
-  it("adds Obstetrics & Gynecology with bilingual labels and verifiable benchmarks", () => {
-    assert.match(pageSource, /id: "obstetrics-gynecology"/);
-    assert.match(pageSource, /en: "Obstetrics & Gynecology"/);
-    assert.match(pageSource, /zh: "妇产科"/);
-    assert.match(pageSource, /ABOG residency eligibility requirements/);
-    assert.match(pageSource, /Marit OB-GYN salary data/);
-    assert.match(pageSource, /\$389,566/);
-    assert.match(pageSource, /\$372,000/);
-    assert.match(pageSource, /\$408,272 average/);
-  });
-
-  it("adds Pediatrics with a 3-year path and honest low-pay benchmarks", () => {
-    assert.match(pageSource, /id: "pediatrics"/);
-    assert.match(pageSource, /en: "Pediatrics"/);
-    assert.match(pageSource, /zh: "儿科"/);
-    assert.match(pageSource, /American Board of Pediatrics admission requirements/);
-    assert.match(pageSource, /Marit Pediatrician salary data/);
-    assert.match(pageSource, /\$265,230/);
-    assert.match(pageSource, /\$263,923 average/);
-  });
-
-  it("keeps the bilingual residency-year counts for the new specialties", () => {
-    // Pathology and OB-GYN are 4-year paths; Pediatrics is a 3-year path.
-    assert.match(pageSource, /id: "pediatrics",[\s\S]*?residencyYears: 3/);
-    assert.match(pageSource, /id: "pathology",[\s\S]*?residencyYears: 4/);
-    assert.match(pageSource, /id: "obstetrics-gynecology",[\s\S]*?residencyYears: 4/);
-  });
-
-  it("adds Orthopaedic Surgery with bilingual labels, 5-year training, and conservative high-pay benchmarks", () => {
-    assert.match(pageSource, /id: "orthopaedic-surgery"/);
-    assert.match(pageSource, /en: "Orthopaedic Surgery"/);
-    assert.match(pageSource, /zh: "骨科"/);
-    assert.match(pageSource, /id: "orthopaedic-surgery",[\s\S]*?residencyYears: 5/);
-    assert.match(pageSource, /ABOS Part I certification eligibility/);
-    assert.match(pageSource, /Marit Orthopedic Surgeon salary data/);
-    assert.match(pageSource, /\$786,345 average \/ \$730,000 median/);
-    assert.match(pageSource, /\$626,975 25th percentile/);
-    assert.match(pageSource, /fellowship or subspecialty practice can raise compensation/);
-    assert.match(pageSource, /fellowship 或亚专科执业会提高收入/);
-  });
-
-  it("adds Plastic Surgery with bilingual labels, 6-year integrated path, and practice-model caveat", () => {
-    assert.match(pageSource, /id: "plastic-surgery"/);
-    assert.match(pageSource, /en: "Plastic Surgery"/);
-    assert.match(pageSource, /zh: "整形外科"/);
-    assert.match(pageSource, /id: "plastic-surgery",[\s\S]*?residencyYears: 6/);
-    assert.match(pageSource, /ABPS training requirements/);
-    assert.match(pageSource, /Marit Plastic Surgeon salary data/);
-    assert.match(pageSource, /\$741,841 average \/ \$704,454 median/);
-    assert.match(pageSource, /\$489,032 25th percentile/);
-    assert.match(pageSource, /cosmetic case mix, ownership, and private-practice economics/);
-    assert.match(pageSource, /美容项目组合、诊所所有权和私营执业经济模式/);
-  });
-
-  it("adds Urology with bilingual labels, 5-year path, and source-backed compensation", () => {
-    assert.match(pageSource, /id: "urology"/);
-    assert.match(pageSource, /en: "Urology"/);
-    assert.match(pageSource, /zh: "泌尿科"/);
-    assert.match(pageSource, /id: "urology",[\s\S]*?residencyYears: 5/);
-    assert.match(pageSource, /AMA residency training length table/);
-    assert.match(pageSource, /Marit Urologist salary data/);
-    assert.match(pageSource, /\$620,000 model benchmark/);
-    assert.match(pageSource, /robotics, oncology, stones, infertility, and high-volume procedural practice/);
-    assert.match(pageSource, /机器人手术、肿瘤、结石、不孕不育和高量操作型执业/);
-  });
-
-  it("adds Radiology with a 5-year path and cross-checked compensation", () => {
-    const radiologyBlock = pageSource.match(
-      /id: "radiology",[\s\S]*?\n  \},\n  \{\n    id: "orthopaedic-surgery"/,
-    )?.[0];
-    assert.ok(radiologyBlock);
-
-    assert.match(radiologyBlock, /en: "Radiology"/);
-    assert.match(radiologyBlock, /zh: "放射科"/);
-    assert.match(radiologyBlock, /residencyYears: 5/);
-    assert.match(radiologyBlock, /ABR Diagnostic Radiology certification requirements/);
-    assert.match(radiologyBlock, /https:\/\/www\.theabr\.org\/get-certified\/diagnostic-radiology\//);
-    assert.match(radiologyBlock, /Marit Radiologist salary data/);
-    assert.match(radiologyBlock, /https:\/\/www\.marithealth\.com\/o\/-\/radiologist\/salary/);
-    assert.match(radiologyBlock, /attendingRampBasePay: \[450_000, 500_000, 550_000\]/);
-    assert.match(radiologyBlock, /\$571,749/);
-    assert.match(radiologyBlock, /\$526,000/);
-    assert.match(radiologyBlock, /\$695,627 average \/ \$661,833 median/);
-    assert.match(radiologyBlock, /294 salaries; \$550,020 25th percentile/);
-  });
-
-  it("explains Radiology fellowship uptake in English and Chinese", () => {
-    assert.match(pageSource, /fellowship uptake is very high/);
-    assert.match(pageSource, /five postgraduate years in this model/);
-    assert.match(pageSource, /fellowship 的比例很高/);
-    assert.match(pageSource, /1 年临床基础训练加 4 年诊断放射科训练/);
-    assert.match(pageSource, /Hicks et al\. 2024 fellowship survey/);
-    assert.match(pageSource, /https:\/\/pubmed\.ncbi\.nlm\.nih\.gov\/38302302\//);
+  it("removes obsolete pay models from all shipped source files", () => {
+    for (const file of ["app/page.tsx", "lib/model.ts", "lib/specialties.ts", "lib/copy.ts", "lib/calculator-content.ts", "README.md"]) {
+      const source = readFileSync(new URL(`../${file}`, import.meta.url), "utf8");
+      assert.doesNotMatch(source, /ANNUAL_GROWTH|BASE_YEAR|attendingRampBasePay|compensationForYear|matureAttendingPay|conservative employed-style|Marit|BLS Employment Cost Index/);
+    }
   });
 });

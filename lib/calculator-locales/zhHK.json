@@ -1,0 +1,114 @@
+{
+  "copy": {
+    "selectorLabel": "貨幣／語言",
+    "inputsAria": "比較條件",
+    "impactTitle": "晚 1 年 Match 的影響",
+    "baselineTitle": "最早 Match 情景的總額",
+    "totalWages": "總稅前薪酬",
+    "totalRetirement": "稅後退休帳戶餘額",
+    "wageLoss": "稅前薪酬減少",
+    "rothLoss": "稅後退休金減少",
+    "oneYearWage": "相當於少一年退休前的平均主診醫生年薪。",
+    "actualYearsWage": "按退休前實際可計入的住院醫生及主診醫生年數計算。",
+    "rothExplainer": "從主診醫生第一年開始存入 Roth 401(k)，按剩餘年數累積複利。",
+    "rothOneYear": "從主診醫生第一年開始存入 Roth 401(k)，按退休前實際可供款的年數計算。",
+    "rothNoYears": "退休前已無主診醫生工作年數，因此不供款。",
+    "comparisonTitle": "不同 Match 時間的差額",
+    "unitLabel": "單位：{unit}",
+    "comparisonCaption": "相較最早 Match 情景的稅前薪酬與稅後退休帳戶差額，單位為{unit}。",
+    "matchYear": "Match 年份",
+    "attendingYears": "主診醫生年數",
+    "earliest": "最早",
+    "delay": "晚 {years} 年",
+    "wageAssumptions": "模型假設：不參加 fellowship。各專科以平均年收入作為主診醫生第一年至退休前的固定年薪，不計年度調薪。",
+    "rothAssumptions": "退休金按 2026 年個人供款上限投入追蹤 S&P 500 的基金，假設扣除通脹後的年複合回報率為 {realReturn}%（扣除通脹前約 10%）。",
+    "clippedTraining": "若於 {years} 年 Match，退休前不足以完成 {trainingYears} 年培訓，只計入剩餘住院醫生年數的薪酬。",
+    "shortRoth": "若於 {years} 年 Match，退休時尚未滿足 Roth 的五個納稅年度條件。這些是以稅後資金供款的帳戶餘額，不代表當時提取即可全額免稅。",
+    "costTitle": "錢只是一部分。",
+    "costBody": "多等一年，還可能意味著生活費、再一輪考試與申請、簽證與身份安排，以及延後的個人和家庭計劃。",
+    "methodToggle": "這些數字怎麼算的？",
+    "salaryHeading": "1. 薪酬：固定平均年收入",
+    "pathSummary": "{specialty}：畢業後培訓共 {trainingYears} 年。{path}本模型不計 fellowship。",
+    "salaryFormula": "住院醫生沿用每年 {residentPay} 的統一假設，未採 PGY 分年級薪酬。主診醫生從第一年至退休前年薪固定為 {attendingPay}。總稅前薪酬 = 實際計薪的住院醫生收入 + 主診醫生年數 × 固定年薪。薪酬損失 = 最早情景薪酬總額 − 延遲情景薪酬總額。",
+    "salarySourceIntro": "主診醫生收入來源：",
+    "salarySourceName": "Doximity {reportYear} 平均年薪酬：{specialty}",
+    "salarySourceNote": "依據 {dataYear} 年調查，採用報告中的 {sourceSpecialty} 類別。這是整個專科的平均值，並非僅含未接受 fellowship 培訓醫生的獨立均值，也不是起薪。",
+    "trainingSourceLabel": "培訓要求",
+    "rothHeading": "2. Roth 401(k)：稅後退休帳戶",
+    "rothBasics": "從主診醫生第一年開始，每年年底以稅後薪酬供款。初始餘額為零，住院醫生期間不供款，不計僱主配對供款。投資追蹤 S&P 500 的基金，股息再投資。假設僱主計劃支援 Roth 及適用的追加供款，且每年均可足額供款。",
+    "rothLimits": "按年底年齡使用 2026 年個人供款上限：未滿 50 歲 {base}；50–59 歲及 64 歲以上 {standard}；60–63 歲 {higher}。較高的追加額度取代一般追加額度，兩者不疊加。稅前與 Roth 401(k) 個人供款共用上限，本模型全部用於 Roth。",
+    "rothFormula": "年底餘額 = 上一年底餘額 × {multiplier} + 當年供款",
+    "rothTiming": "每筆年底供款從下一年開始增長，最後一筆供款不多計一年的增長。退休帳戶差額 = 最早情景退休餘額 − 延遲情景退休餘額。",
+    "rothPrincipal": "最早情景累計供款本金 {principal}；投資增長 {growth}。",
+    "sourceLabel": "來源：",
+    "irsLimits": "IRS 2026 年供款上限（2025 年公布）",
+    "irsRules": "IRS 指定 Roth 帳戶規則",
+    "rothTax": "「稅後」指供款資金來自稅後薪酬，本模型不計算個人所得稅。在本頁的退休情景下，須年滿 59½ 歲並符合五個納稅年度條件，才可依美國聯邦規則免稅提取。五年期從首次向該計劃供款所屬納稅年度的 1 月 1 日起算。",
+    "yearsHeading": "3. 年份計算與退休界線",
+    "yearsRule": "沿用整年計薪規則：Match 當年計為住院醫生第一年，不按實際入職月份折算。計薪至滿 {retirementAge} 歲的前一年：最後可計薪年份為 {finalYear} 年，{retirementYear} 年退休。退休前無法完成培訓時，只計剩餘住院醫生年數的薪酬。沒有主診醫生工作年數時，主診醫生收入與 Roth 供款均為零。",
+    "delayRule": "在相同培訓路徑及退休年齡，且兩種情景均完成全部培訓的情況下，住院醫生總收入相同，晚 Match 一年會少一年的主診醫生收入。模型在退休時停止累計，不模擬之後的投資增長或提取。",
+    "waiting": "等候期間收入按零計算，並假設各情景最終能以相同路徑 Match。不計算額外生活費、申請費用或 Match 成功機會率。",
+    "basisHeading": "4. 金額計價基礎與匯率",
+    "basis": "薪酬採用統一基準；Roth 餘額以 2026 年美元購買力表示。固定實質供款額相當於假設未來名義供款額隨通脹調整，並非預測未來 IRS 上限。兩類金額均不是折現至今天的淨現值。",
+    "returns": "扣除通脹前約 10%、扣除通脹後 {realReturn}% 的年回報率均為模型假設，並非保證回報或保守下限。帳戶直接按 {realReturn}% 複利計算，不再重複扣除通脹。不模擬逐年的市場波動或基金費用。",
+    "separate": "稅前薪酬與稅後帳戶分別比較，不能直接相加為總損失，因為帳戶本金已來自薪酬。計算保留完整美元精度，僅在顯示時四捨五入。",
+    "conversion": "概略換算採固定參考匯率：1 美元 = {rate} {currency}；不預測未來匯率。",
+    "usdOnly": "金額以美元顯示。",
+    "modelDisclaimer": "薪酬模型不計通脹、年度調薪或投資回報；退休帳戶另依上述假設估算。這是比較工具，不是未來薪酬、退休投資回報或稅後可用資金的保證。",
+    "statusResult": "{birthYear} 年出生，最早於 {matchYear} 年 Match。晚一年稅前薪酬減少 {wages}，退休帳戶減少 {roth}。"
+  },
+  "specialties": {
+    "internal-medicine": {
+      "label": "內科",
+      "path": "以普通內科醫生身份，在門診基層醫療、住院專責醫生（hospitalist）或兼顧兩者的內科職位獨立執業。"
+    },
+    "family-medicine": {
+      "label": "家庭醫學",
+      "path": "以家庭醫生身份，在門診基層醫療、急症護理（urgent care）或醫院聘用的基層醫療職位獨立執業。"
+    },
+    "psychiatry": {
+      "label": "精神科",
+      "path": "以精神科醫生身份，在門診、住院、遙距精神科診療或混合臨床職位獨立執業。"
+    },
+    "general-surgery": {
+      "label": "普通外科",
+      "path": "以普通外科醫生身份，獨立提供術前、手術及術後護理。"
+    },
+    "anesthesiology": {
+      "label": "麻醉科",
+      "path": "以麻醉科醫生身份，在手術室、圍手術期護理、值班制或醫院聘用的麻醉職位獨立執業。"
+    },
+    "radiology": {
+      "label": "放射科",
+      "path": "完成 1 年臨床基礎培訓及 4 年診斷放射科培訓後，以普通診斷放射科醫生身份獨立執業，不計 fellowship 或介入放射科路徑。"
+    },
+    "orthopaedic-surgery": {
+      "label": "骨科",
+      "path": "完成 5 年住院醫生培訓後，以普通骨科醫生身份獨立執業，不另計分科 fellowship。"
+    },
+    "plastic-surgery": {
+      "label": "整形外科",
+      "path": "完成 6 年整合制整形外科住院醫生培訓後獨立執業，不另計 fellowship。"
+    },
+    "urology": {
+      "label": "泌尿科",
+      "path": "完成最低 5 年住院醫生培訓後，以普通泌尿科醫生身份獨立執業；不計較長的培訓計劃或 fellowship。"
+    },
+    "dermatology": {
+      "label": "皮膚科",
+      "path": "以皮膚科醫生身份，在內科性皮膚病診療、皮膚處置、美容皮膚科、集團診所或私人診所等職位獨立執業。"
+    },
+    "pathology": {
+      "label": "病理科",
+      "path": "完成 4 年解剖病理與臨床病理聯合（AP/CP）住院醫生培訓後獨立執業，不計 fellowship。"
+    },
+    "obstetrics-gynecology": {
+      "label": "婦產科",
+      "path": "以普通婦產科醫生身份獨立執業，提供產前檢查、分娩接生、婦科手術及一般婦女健康護理。"
+    },
+    "pediatrics": {
+      "label": "兒科",
+      "path": "以普通兒科醫生身份，在兒童門診基層醫療、診所、集團診所或醫院聘用的職位獨立執業。"
+    }
+  }
+}

@@ -7,6 +7,7 @@ import {
   formatCurrency,
   formatPrimaryCurrency,
   formatSecondaryCurrency,
+  formatUsdWan,
 } from "../lib/currency.ts";
 
 const readmeSource = readFileSync(new URL("../README.md", import.meta.url), {
@@ -15,6 +16,16 @@ const readmeSource = readFileSync(new URL("../README.md", import.meta.url), {
 const normalizedReadme = readmeSource.replace(/\s+/g, " ");
 
 describe("formatCurrency", () => {
+  it("formats Chinese IM differences in ten-thousands without changing the underlying values", () => {
+    const values = [339274, 678548, 1017822, 160615.49, 310024.18, 449010.43, 70000, 0];
+    const snapshot = [...values];
+    assert.deepEqual(values.map(formatUsdWan), ["33.9", "67.9", "101.8", "16.1", "31", "44.9", "7", "0"]);
+    assert.deepEqual(values, snapshot);
+    assert.equal(formatUsdWan(24499.999), "2.4");
+    assert.equal(formatUsdWan(24500), "2.5");
+    assert.equal(formatCurrency(339274, CURRENCIES.CNY), "约人民币 231 万");
+  });
+
   it("keeps USD output identical to the version 4 formatter", () => {
     assert.equal(formatCurrency(14_771_748, CURRENCIES.USD), "$14,771,748");
     assert.equal(formatCurrency(355_123, CURRENCIES.USD), "$355,123");

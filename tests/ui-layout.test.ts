@@ -2,73 +2,44 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { describe, it } from "node:test";
 
-const pageSource = readFileSync(new URL("../app/page.tsx", import.meta.url), {
-  encoding: "utf8",
-});
+const page = readFileSync(new URL("../app/page.tsx", import.meta.url), "utf8");
+const view = readFileSync(new URL("../components/MatchDelayCalculator.tsx", import.meta.url), "utf8");
+const animation = readFileSync(new URL("../components/AnimatedCurrency.tsx", import.meta.url), "utf8");
 
-function firstBetween(source: string, start: string, end: string) {
-  const startIndex = source.indexOf(start);
-  assert.notEqual(startIndex, -1, `Missing start marker: ${start}`);
-
-  const endIndex = source.indexOf(end, startIndex);
-  assert.notEqual(endIndex, -1, `Missing end marker: ${end}`);
-
-  return source.slice(startIndex, endIndex);
-}
-
-describe("calculator layout", () => {
-  it("keeps specialty inside the input panel and currency in the header", () => {
-    const header = firstBetween(pageSource, "<header", "</header>");
-    const inputPanel = firstBetween(pageSource, "<aside", "{copy.calculate}");
-
-    assert.match(header, /copy\.currencyAria/);
-    assert.doesNotMatch(header, /copy\.specialty/);
-    assert.doesNotMatch(header, /selectedSpecialtyLabel/);
-    assert.match(inputPanel, /copy\.specialty[\s\S]*copy\.birthYear[\s\S]*copy\.earliestMatchYear/);
-    assert.match(pageSource, /const MIN_AGE = 18;/);
-    assert.match(pageSource, /const MAX_AGE = 65;/);
-    assert.match(pageSource, /function birthYearOptions\(detectedYear: number\)/);
-    assert.match(pageSource, /detectedYear - MAX_AGE/);
-    assert.match(pageSource, /detectedYear - MIN_AGE/);
-    assert.match(pageSource, /currentAge >= MIN_AGE[\s\S]*currentAge <= MAX_AGE/);
-    assert.match(pageSource, /birthYearOptions\(detectedYear\)/);
-    assert.doesNotMatch(pageSource, /BIRTH_YEAR_SPREAD/);
+describe("shared calculator UI wiring", () => {
+  it("uses the same view and models for every specialty and currency", () => {
+    assert.match(page, /return <MatchDelayCalculator/);
+    assert.match(page, /localeForCurrency\(CURRENCIES\[currencyCode\]\)/);
+    assert.match(page, /buildScenarios\(parsedMatchYear, parsedBirthYear, selectedSpecialty\)/);
+    assert.doesNotMatch(page + view, /supportsRothPreview|ChineseImCalculator/);
+    assert.match(view, /buildRothScenarios\(scenarios, Number\(birthYear\)\)/);
+    assert.match(view, /Object\.values\(CURRENCIES\)\.map/);
+    assert.match(view, /specialties\.map/);
   });
-
-  it("uses local specialty names for Taiwan, Hong Kong, India, and Pakistan currency modes", () => {
-    assert.match(pageSource, /zhTW:[\s\S]*?"family-medicine": "家庭醫學科"/);
-    assert.match(pageSource, /zhTW:[\s\S]*?psychiatry: "精神醫學科"/);
-    assert.match(pageSource, /zhTW:[\s\S]*?"general-surgery": "一般外科"/);
-    assert.match(pageSource, /zhTW:[\s\S]*?radiology: "放射診斷科"/);
-    assert.match(pageSource, /zhHK:[\s\S]*?dermatology: "皮膚科"/);
-    assert.doesNotMatch(pageSource, /皮膚及性病科/);
-    assert.match(pageSource, /zhHK:[\s\S]*?urology: "泌尿外科"/);
-    assert.match(pageSource, /zhHK:[\s\S]*?radiology: "放射科"/);
-    assert.match(pageSource, /hi:[\s\S]*?"internal-medicine": "आंतरिक चिकित्सा"/);
-    assert.match(pageSource, /hi:[\s\S]*?"orthopaedic-surgery": "अस्थि रोग"/);
-    assert.match(pageSource, /hi:[\s\S]*?radiology: "नैदानिक रेडियोलॉजी"/);
-    assert.match(pageSource, /ur:[\s\S]*?"internal-medicine": "طب داخلی"/);
-    assert.match(pageSource, /ur:[\s\S]*?"orthopaedic-surgery": "ہڈی و جوڑ"/);
-    assert.match(pageSource, /ur:[\s\S]*?radiology: "تشخیصی ریڈیولوجی"/);
+  it("retains Calculate, input updates, replay, and reduced-motion support", () => {
+    assert.match(page, /onCalculate=\{\(\) => setGenerated\(true\)\}/);
+    assert.doesNotMatch(page, /setGenerated\(false\)/);
+    assert.match(view, /data-testid="calculate"/);
+    assert.match(view, /onCalculate\(\); setAnimationRun/);
+    assert.match(view, /AnimatedCurrency key=\{animationRun\}/);
+    assert.match(animation, /requestAnimationFrame/);
+    assert.match(animation, /usePrefersReducedMotion/);
+    assert.match(page, /currentAge >= MIN_AGE && currentAge <= MAX_AGE/);
+    assert.match(page, /const MIN_AGE = 18/);
+    assert.match(page, /const MAX_AGE = 65/);
   });
-
-  it("uses localized footer specialty paths and benchmark details", () => {
-    const footer = firstBetween(pageSource, "<footer", "</footer>");
-
-    assert.match(pageSource, /localizedAttendingPathFor\(/);
-    assert.match(pageSource, /localizedPathCaveatFor\(/);
-    assert.match(pageSource, /benchmarkDetailFor\(/);
-    assert.doesNotMatch(
-      pageSource,
-      /const selectedSpecialtyPath =\s*selectedSpecialty\.attendingPaths\[specialtyContentLocale\]/,
-    );
-    assert.doesNotMatch(
-      pageSource,
-      /benchmark\.details\?\.\[specialtyContentLocale\]/,
-    );
-    assert.match(footer, /<h2>\s*<button[\s\S]*aria-expanded=\{sourcesOpen\}[\s\S]*aria-controls="sources-details"/);
-    assert.match(footer, /<span className="text-lg font-semibold text-slate-950">\s*\{copy\.footerTitle\}/);
-    assert.match(footer, /<div\s+id="sources-details"/);
-    assert.doesNotMatch(footer, /<button[\s\S]*<h2/);
+  it("keeps semantic comparison, one expandable model, and actual boundary warnings", () => {
+    assert.match(view, /<table/);
+    assert.match(view, /<caption/);
+    assert.match(view, /scope="col"/);
+    assert.match(view, /scope="row"/);
+    assert.match(view, /<details[\s\S]*data-testid="methodology"/);
+    assert.match(view, /data-testid="training-boundary"/);
+    assert.match(view, /data-testid="roth-qualification"/);
+    assert.match(view, /specialty\.trainingSource\.href/);
+    assert.match(view, /specialty\.salarySource\.href/);
+    assert.match(view, /locale === "ur" \? "rtl" : "ltr"/);
+    assert.match(view, /<bdi dir="ltr"/);
+    assert.doesNotMatch(view, /鼠标悬停|滑鼠懸停/);
   });
 });

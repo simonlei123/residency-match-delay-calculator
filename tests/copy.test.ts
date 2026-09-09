@@ -40,49 +40,34 @@ describe("currency-driven copy", () => {
     assert.deepEqual(COPY.zh.currencyLabels, expectedLabels);
   });
 
-  it("keeps the educational disclaimer available in the collapsed footer", () => {
-    assert.equal(
-      COPY.en.footerSummaryDisclaimer,
-      "Educational estimate only. This calculator counts income only. It does not count the economic cost of an additional year before Match (living expenses) or the non-financial costs: continued visa and status uncertainty, another full cycle of exams and applications, and personal and family plans placed on hold.",
-    );
-
-    assert.equal(
-      COPY.zh.footerSummaryDisclaimer,
-      "仅作教育性估算。本计算器只计算收入，不计算 Match 延迟一年的经济成本(生活费)和非经济成本：签证和身份不确定性延续、又一整轮考试与申请、以及个人和家庭计划被推迟。",
-    );
+  it("distinguishes earnings from Roth in the educational disclaimer", () => {
+    assert.match(COPY.en.footerSummaryDisclaimer, /pre-tax earnings and after-tax-funded Roth/);
+    assert.match(COPY.en.footerSummaryDisclaimer, /living expenses/);
+    assert.match(COPY.zh.footerSummaryDisclaimer, /税前(收入|工资)/);
+    assert.match(COPY.zh.footerSummaryDisclaimer, /Roth/);
+    assert.match(COPY.zh.footerSummaryDisclaimer, /生活费/);
   });
 
-  it("localizes expanded footer copy for regional currency modes", () => {
-    assert.equal(
-      COPY.zhTW.footerSummary,
-      "本模型採用最保守、最快進入獨立執業的路徑：假設不讀 fellowship，並把 2025 年主治醫師收入輸入值設在全國薪資調查基準的保守位置。",
-    );
-    assert.equal(
-      COPY.zhHK.footerSummary,
-      "呢個模型採用最保守、最快可以獨立執業嘅路徑：假設唔讀 fellowship，並將 2025 年主診醫生收入輸入值放喺全國薪酬調查基準入面較保守嘅位置。",
-    );
-    assert.equal(
-      COPY.hi.footerSummary,
-      "यह मॉडल practice शुरू करने का सबसे conservative और सबसे तेज़ रास्ता मानता है: कोई fellowship नहीं, और 2025 attending pay inputs को national salary survey benchmarks के conservative स्तर पर रखता है।",
-    );
-    assert.equal(
-      COPY.ur.footerSummary,
-      "یہ model practice شروع کرنے کا سب سے conservative اور تیز راستہ مانتا ہے: fellowship شامل نہیں، اور 2025 attending pay inputs کو national salary survey benchmarks کے conservative درجے پر رکھتا ہے۔",
-    );
-    assert.equal(COPY.zhTW.compensationDefaults, "薪酬預設值");
-    assert.equal(COPY.zhHK.compensationDefaults, "薪酬預設值");
-    assert.equal(COPY.hi.compensationDefaults, "मुआवज़े की default values");
-    assert.equal(COPY.ur.compensationDefaults, "معاوضے کی default values");
-    assert.doesNotMatch(COPY.zhTW.footerSummary, /采用|进入|独立执业|薪资/);
-    assert.doesNotMatch(COPY.zhHK.footerSummary, /采用|进入|独立执业|薪资/);
-    assert.doesNotMatch(
-      `${COPY.hi.footerTitle} ${COPY.hi.compensationDefaults}`,
-      /Data sources|model assumptions|Compensation defaults/,
-    );
-    assert.doesNotMatch(
-      `${COPY.ur.footerTitle} ${COPY.ur.compensationDefaults}`,
-      /model assumptions|Compensation defaults/,
-    );
+  it("localizes Model 2.0, fixed pay, limits, scope and boundary explanations in every language", () => {
+    for (const [locale, copy] of Object.entries(COPY)) {
+      assert.deepEqual(Object.keys(copy).sort(), Object.keys(COPY.en).sort(), locale);
+      assert.match(copy.footerTitle, /2\.0/);
+      assert.match(copy.footerSummary, /2\.0/);
+      assert.match(copy.salaryScope, /Doximity/);
+      assert.match(copy.salaryScope, /2026/);
+      assert.match(copy.salaryScope, /2025/);
+      assert.match(copy.salaryScope, /fellowship/);
+      assert.match(copy.yearCounting, /67/);
+      assert.match(copy.residentSalary, /70,000/);
+      assert.match(copy.fixedAttendingPay("$339,274"), /\$339,274/);
+      assert.match(copy.paidYears(3, 27, 2056), /3.*27.*2056/);
+      assert.ok(copy.modelLimitations && copy.modelFormula && copy.incompleteTraining && copy.noAttendingYears);
+      assert.notEqual(copy.generatedState, copy.idleState);
+    }
+    assert.match(COPY.en.modelLimitations, /Neither amount is a discounted net present value/);
+    assert.match(COPY.zh.modelLimitations, /不计通胀、年度涨薪或投资收益/);
+    assert.match(COPY.zh.footerSummary, /不再模拟前三年的阶梯薪资或每年 3% 的增长/);
+    assert.match(COPY.en.modelFormula, /earlier-Match total income − delayed-Match total income/);
   });
 
   it("only adds a sentence ending when copied path text lacks one", () => {

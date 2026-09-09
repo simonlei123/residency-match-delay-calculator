@@ -22,7 +22,7 @@ export const CURRENCIES = {
     code: "USD",
     label: "USD",
     exchangeRate: 1,
-    note: "Displayed in nominal pre-tax U.S. dollars.",
+    note: "Primary amounts are displayed in U.S. dollars; earnings and Roth balances use their stated valuation bases.",
   },
   CNY: {
     code: "CNY",
@@ -62,16 +62,29 @@ export const CURRENCIES = {
   },
 } satisfies Record<CurrencyCode, CurrencyConfig>;
 
+export function convertUsd(valueUsd: number, currency: CurrencyConfig) {
+  return valueUsd * currency.exchangeRate;
+}
+
 export function formatUsd(value: number) {
   return new Intl.NumberFormat("en-US", {
     style: "currency",
     currency: "USD",
     maximumFractionDigits: 0,
-  }).format(Math.round(value));
+  }).format(value);
+}
+
+// Numeric part of the Chinese "万美元" display; never use this rounded value
+// as an input to income, investment, or currency calculations.
+export function formatUsdWan(valueUsd: number) {
+  return new Intl.NumberFormat("zh-CN", {
+    minimumFractionDigits: 0,
+    maximumFractionDigits: 1,
+  }).format(valueUsd / 10_000);
 }
 
 export function formatApproxCny(valueUsd: number) {
-  const valueCny = Math.round(valueUsd * USD_TO_CNY);
+  const valueCny = convertUsd(valueUsd, CURRENCIES.CNY);
 
   if (valueCny >= 100_000_000) {
     return `约人民币 ${(valueCny / 100_000_000).toFixed(1)} 亿`;
@@ -89,11 +102,11 @@ export function formatApproxCny(valueUsd: number) {
 function formatWholeNumber(value: number) {
   return new Intl.NumberFormat("en-US", {
     maximumFractionDigits: 0,
-  }).format(Math.round(value));
+  }).format(value);
 }
 
 function formatApproxCad(valueUsd: number) {
-  const valueCad = Math.round(valueUsd * USD_TO_CAD);
+  const valueCad = convertUsd(valueUsd, CURRENCIES.CAD);
 
   if (valueCad >= 1_000_000) {
     return `about CA$${(valueCad / 1_000_000).toFixed(1)} million`;
@@ -103,7 +116,7 @@ function formatApproxCad(valueUsd: number) {
 }
 
 function formatApproxPkr(valueUsd: number) {
-  const valuePkr = Math.round(valueUsd * USD_TO_PKR);
+  const valuePkr = convertUsd(valueUsd, CURRENCIES.PKR);
 
   if (valuePkr >= 1_000_000_000) {
     return `تقریباً ${(valuePkr / 1_000_000_000).toFixed(1)} ارب پاکستانی روپیہ`;
@@ -125,7 +138,7 @@ function formatApproxTraditionalChineseCurrency(
   exchangeRate: number,
   label: string,
 ) {
-  const valueLocal = Math.round(valueUsd * exchangeRate);
+  const valueLocal = valueUsd * exchangeRate;
 
   if (valueLocal >= 100_000_000) {
     return `約${label} ${(valueLocal / 100_000_000).toFixed(1)} 億元`;
@@ -139,7 +152,7 @@ function formatApproxTraditionalChineseCurrency(
 }
 
 function formatApproxInr(valueUsd: number) {
-  const valueInr = Math.round(valueUsd * USD_TO_INR);
+  const valueInr = convertUsd(valueUsd, CURRENCIES.INR);
 
   if (valueInr >= 10_000_000) {
     return `लगभग ₹${(valueInr / 10_000_000).toFixed(1)} करोड़`;

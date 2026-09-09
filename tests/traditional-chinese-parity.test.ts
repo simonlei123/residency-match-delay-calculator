@@ -1,10 +1,9 @@
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
 import { describe, it } from "node:test";
 
-import ts from "typescript";
-
 import { COPY, type InterfaceLocale } from "../lib/copy.ts";
+import { CALCULATOR_COPY, localizedSpecialty } from "../lib/calculator-content.ts";
+import { SPECIALTIES } from "../lib/specialties.ts";
 
 const TARGET_LOCALES = ["zhTW", "zhHK"] as const;
 
@@ -137,144 +136,9 @@ const FUNCTION_SAMPLE_ARGS = {
   residencyLink: ["骨科"],
   yearAfter: [4],
   postResidencyIncome: ["骨科"],
-  attendingRamp: ["$100", "$120", "$140"],
-  benchmarkConservative: ["$140"],
+  fixedAttendingPay: ["$339,274"],
+  paidYears: [3, 27, 2056],
 } as const;
-
-const pageSource = readFileSync(new URL("../app/page.tsx", import.meta.url), {
-  encoding: "utf8",
-});
-
-const pageAst = ts.createSourceFile(
-  "page.tsx",
-  pageSource,
-  ts.ScriptTarget.Latest,
-  true,
-  ts.ScriptKind.TSX,
-);
-
-type SpecialtyZhContent = {
-  id: string;
-  attendingPath: string;
-  pathCaveat: string | null;
-  benchmarkDetails: string[];
-};
-
-function unwrapExpression(node: ts.Expression): ts.Expression {
-  let current = node;
-  while (ts.isAsExpression(current) || ts.isParenthesizedExpression(current)) {
-    current = current.expression;
-  }
-  return current;
-}
-
-function propertyNameText(name: ts.PropertyName) {
-  if (ts.isIdentifier(name) || ts.isStringLiteralLike(name)) {
-    return name.text;
-  }
-
-  return null;
-}
-
-function stringLiteralText(node: ts.Expression | undefined) {
-  const unwrapped = node ? unwrapExpression(node) : undefined;
-  assert.ok(unwrapped && ts.isStringLiteralLike(unwrapped));
-  return unwrapped.text;
-}
-
-function objectProperty(
-  node: ts.Expression | undefined,
-  propertyName: string,
-) {
-  const unwrapped = node ? unwrapExpression(node) : undefined;
-  assert.ok(unwrapped && ts.isObjectLiteralExpression(unwrapped));
-
-  const property = unwrapped.properties.find(
-    (candidate): candidate is ts.PropertyAssignment =>
-      ts.isPropertyAssignment(candidate) &&
-      propertyNameText(candidate.name) === propertyName,
-  );
-
-  return property?.initializer
-    ? unwrapExpression(property.initializer)
-    : undefined;
-}
-
-function arrayVariable(name: string) {
-  let initializer: ts.Expression | undefined;
-
-  function visit(node: ts.Node) {
-    if (
-      ts.isVariableDeclaration(node) &&
-      ts.isIdentifier(node.name) &&
-      node.name.text === name &&
-      node.initializer
-    ) {
-      initializer = unwrapExpression(node.initializer);
-    }
-
-    ts.forEachChild(node, visit);
-  }
-
-  visit(pageAst);
-
-  assert.ok(initializer && ts.isArrayLiteralExpression(initializer));
-  return initializer;
-}
-
-function functionBodyText(name: string) {
-  let body: ts.Block | undefined;
-
-  function visit(node: ts.Node) {
-    if (ts.isFunctionDeclaration(node) && node.name?.text === name) {
-      body = node.body;
-    }
-
-    ts.forEachChild(node, visit);
-  }
-
-  visit(pageAst);
-
-  assert.ok(body, `${name} body exists`);
-  return body.getText(pageAst);
-}
-
-function extractSpecialtyZhContent(): SpecialtyZhContent[] {
-  return arrayVariable("SPECIALTIES").elements.map((specialty) => {
-    const id = stringLiteralText(objectProperty(specialty, "id"));
-    const attendingPath = stringLiteralText(
-      objectProperty(objectProperty(specialty, "attendingPaths"), "zh"),
-    );
-    const pathCaveat = objectProperty(specialty, "pathCaveat");
-    const caveatText = pathCaveat
-      ? stringLiteralText(objectProperty(objectProperty(pathCaveat, "text"), "zh"))
-      : null;
-    const benchmarks = objectProperty(specialty, "benchmarks");
-    assert.ok(benchmarks && ts.isArrayLiteralExpression(benchmarks));
-    const benchmarkDetails = benchmarks.elements.flatMap((benchmark) => {
-      const details = objectProperty(benchmark, "details");
-      const zhDetail = details ? objectProperty(details, "zh") : undefined;
-      return zhDetail ? [stringLiteralText(zhDetail)] : [];
-    });
-
-    return {
-      id,
-      attendingPath,
-      pathCaveat: caveatText,
-      benchmarkDetails,
-    };
-  });
-}
-
-function extractTraditionalMedicalReplacements() {
-  return arrayVariable("TRADITIONAL_MEDICAL_REPLACEMENTS").elements.map(
-    (pair) => {
-      assert.ok(ts.isArrayLiteralExpression(pair));
-      const [from, to] = pair.elements;
-      return [stringLiteralText(from), stringLiteralText(to)] as const;
-    },
-  );
-}
 
 function collectCopyStrings(locale: InterfaceLocale) {
   const copy = COPY[locale];
@@ -305,37 +169,6 @@ function collectCopyStrings(locale: InterfaceLocale) {
   return values;
 }
 
-function traditionalizeWithPageRules(text: string) {
-  return extractTraditionalMedicalReplacements().reduce(
-    (current, [from, to]) => current.replaceAll(from, to),
-    text,
-  );
-}
-
-function deriveSpecialtyStringsForTraditionalChinese() {
-  return extractSpecialtyZhContent().flatMap((specialty) => [
-    {
-      id: specialty.id,
-      kind: "attendingPath",
-      text: traditionalizeWithPageRules(specialty.attendingPath),
-    },
-    ...(specialty.pathCaveat
-      ? [
-          {
-            id: specialty.id,
-            kind: "pathCaveat",
-            text: traditionalizeWithPageRules(specialty.pathCaveat),
-          },
-        ]
-      : []),
-    ...specialty.benchmarkDetails.map((detail, index) => ({
-      id: specialty.id,
-      kind: `benchmarkDetail:${index}`,
-      text: traditionalizeWithPageRules(detail),
-    })),
-  ]);
-}
-
 function assertNoSimplifiedLeaks(
   label: string,
   strings: readonly { name: string; text: string }[],
@@ -352,78 +185,54 @@ function assertNoSimplifiedLeaks(
 }
 
 describe("Traditional Chinese parity", () => {
-  it("keeps the blocklist grounded in the Simplified Chinese source content", () => {
-    const sourceContent = [
-      ...collectCopyStrings("zh"),
-      ...extractSpecialtyZhContent().flatMap((specialty) => [
-        specialty.attendingPath,
-        ...(specialty.pathCaveat ? [specialty.pathCaveat] : []),
-        ...specialty.benchmarkDetails,
-      ]),
-    ].join("\n");
-
-    const missing = SIMPLIFIED_TO_TRADITIONAL_BLOCKLIST.filter(
-      ([simplified]) => !sourceContent.includes(simplified),
-    ).map(([simplified, traditional]) => `${simplified}->${traditional}`);
-
-    assert.deepEqual(missing, []);
+  it("keeps the conversion blocklist free of duplicate characters", () => {
+    const characters = SIMPLIFIED_TO_TRADITIONAL_BLOCKLIST.map(([from]) => from);
+    assert.equal(new Set(characters).size, characters.length);
   });
 
-  it("does not leak Simplified copy into zhTW or zhHK rendered strings", () => {
+  it("does not leak Simplified copy into common zhTW or zhHK strings", () => {
     for (const locale of TARGET_LOCALES) {
       assertNoSimplifiedLeaks(
         locale,
-        collectCopyStrings(locale).map((text, index) => ({
-          name: `copy:${index}`,
-          text,
-        })),
+        collectCopyStrings(locale).map((text, index) => ({ name: `common:${index}`, text })),
       );
     }
   });
 
-  it("does not leak Simplified specialty content into zhTW or zhHK derived strings", () => {
-    const specialtyStrings = deriveSpecialtyStringsForTraditionalChinese();
-
+  it("does not leak Simplified copy into calculator and methodology text", () => {
     for (const locale of TARGET_LOCALES) {
       assertNoSimplifiedLeaks(
         locale,
-        specialtyStrings.map(({ id, kind, text }) => ({
-          name: `${id}:${kind}`,
-          text,
-        })),
+        Object.entries(CALCULATOR_COPY[locale]).map(([name, text]) => ({ name, text })),
       );
     }
   });
 
-  it("routes zhTW and zhHK specialty helpers through the Traditional converter", () => {
-    for (const helperName of [
-      "localizedAttendingPathFor",
-      "localizedPathCaveatFor",
-      "benchmarkDetailFor",
-    ]) {
-      const helperBody = functionBodyText(helperName);
-
-      assert.match(
-        helperBody,
-        /interfaceLocale === "zhTW" \|\|\s*interfaceLocale === "zhHK"/,
-      );
-      assert.match(helperBody, /traditionalizeMedicalText\(/);
+  it("does not leak Simplified text into localized specialty labels or paths", () => {
+    for (const locale of TARGET_LOCALES) {
+      const strings = SPECIALTIES.flatMap((specialty) => {
+        const content = localizedSpecialty(specialty, locale);
+        return [
+          { name: `${specialty.id}:label`, text: content.label },
+          { name: `${specialty.id}:path`, text: content.path },
+        ];
+      });
+      assertNoSimplifiedLeaks(locale, strings);
     }
   });
 
-  it("positively covers the known zhTW copy and orthopaedics fixes", () => {
-    const zhTwDelayTitle = COPY.zhTW.delayTitle(1);
-    assert.match(zhTwDelayTitle, /延遲/);
-    assert.doesNotMatch(zhTwDelayTitle, /延迟/);
-
-    const orthopaedicsPath = deriveSpecialtyStringsForTraditionalChinese().find(
-      (item) =>
-        item.id === "orthopaedic-surgery" && item.kind === "attendingPath",
-    )?.text;
-    assert.ok(orthopaedicsPath);
-    assert.match(orthopaedicsPath, /創傷/);
-    assert.match(orthopaedicsPath, /關節/);
-    assert.match(orthopaedicsPath, /診所/);
-    assert.doesNotMatch(orthopaedicsPath, /创伤|运动|关节|相关|集团|诊所/);
+  it("preserves the known Traditional delay wording and generalist orthopaedics path", () => {
+    assert.match(COPY.zhTW.delayTitle(1), /延遲/);
+    assert.doesNotMatch(COPY.zhTW.delayTitle(1), /延迟/);
+    const orthopaedics = SPECIALTIES.find((item) => item.id === "orthopaedic-surgery");
+    assert.ok(orthopaedics);
+    for (const locale of TARGET_LOCALES) {
+      const { path } = localizedSpecialty(orthopaedics, locale);
+      assert.match(path, /(?:一般|普通)骨科(?:醫師|醫生)/);
+      assert.match(path, /5 年住院(?:醫師|醫生)(?:訓練|培訓)/);
+      assert.match(path, /不.*fellowship/);
+      assert.doesNotMatch(path, /创伤|运动|关节|相关|集团|诊所/);
+    }
+    assert.match(localizedSpecialty(orthopaedics, "zhTW").path, /次專科/);
   });
 });
