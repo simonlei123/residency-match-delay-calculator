@@ -57,4 +57,11 @@ Roth uses [IRS 2026 employee limits](https://www.irs.gov/newsroom/401k-limit-inc
 
 ## Release
 
-Local checks completed before publication. Live deployment verification is recorded below after deployment completes.
+Published to [the existing GitHub Pages website](https://simonlei123.github.io/residency-match-delay-calculator/).
+
+- Application commit: `b51857a7aafe484a1ddfb9f915f715facae62cf3`.
+- [Release workflow 34302668088](https://github.com/simonlei123/residency-match-delay-calculator/actions/runs/34302668088): build and deployment succeeded; CI independently passed tests, lint, and the production Pages build.
+- Live source-map verification: all **18 application sources** (controller, shared view, models, currencies, animation, and 6 locale data files) match the validated checkout byte-for-byte. Build asset names differ between environments; verification uses the actual deployed sources and rendered results, not an assumed local asset filename.
+- Repeated **all 91 specialty/currency combinations on the public URL**: every visible baseline, loss, attending-year count, converted amount, translated path, and source link passed.
+- Repeated all **28 responsive checks on the public URL**: no page or hero-number overflow. No browser console errors.
+- Final user-facing tab opens the published Simplified Chinese IM view, birth 1990 / Match 2027, with Calculate and the animated results present.
