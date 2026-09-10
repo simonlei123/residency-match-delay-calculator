@@ -197,6 +197,20 @@ export function MatchDelayCalculator({
               <p className="mt-1">{text.rothBasics}</p>
               <p>{t("rothLimits", {base: formatUsd(rothContributionForAge(49)), standard: formatUsd(rothContributionForAge(50)), higher: formatUsd(rothContributionForAge(60))})}</p>
               <p className="my-2 rounded-md bg-slate-50 p-3 font-medium text-slate-800">{t("rothFormula", {multiplier: 1 + ROTH_REAL_RETURN})}</p>
+              <figure className="my-4 rounded-lg border border-slate-200 bg-white p-3 sm:p-4" data-testid="compound-growth-example">
+                <figcaption className="font-medium text-slate-900">{text.compoundTitle}</figcaption>
+                {/* This supplied chart is a fixed single-deposit illustration, not the scenario's annual-contribution balance. */}
+                {/* eslint-disable-next-line @next/next/no-img-element -- Keep the supplied chart as a static asset for both local and GitHub Pages previews. */}
+                <img
+                  src="./roth-compound-growth.png"
+                  alt={text.compoundAlt}
+                  width={2064}
+                  height={1032}
+                  loading="lazy"
+                  className="mt-2 block h-auto w-full"
+                />
+                <p className="mt-2 text-sm leading-6 text-slate-600">{text.compoundNote}</p>
+              </figure>
               <p>{text.rothTiming}</p>
               {generated ? <p>{t("rothPrincipal", {principal: formatUsd(rothBaseline.totalContributions), growth: formatUsd(rothBaseline.investmentGrowth)})}</p> : null}
               <p>{text.sourceLabel} <a className={sourceClass} href="https://www.irs.gov/newsroom/401k-limit-increases-to-24500-for-2026-ira-limit-increases-to-7500" target="_blank" rel="noreferrer">{text.irsLimits}</a>; <a className={sourceClass} href="https://www.irs.gov/retirement-plans/retirement-plans-faqs-on-designated-roth-accounts" target="_blank" rel="noreferrer">{text.irsRules}</a>. {text.rothTax}</p>

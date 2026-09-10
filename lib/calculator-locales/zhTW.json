@@ -55,7 +55,10 @@
     "conversion": "約略換算採固定參考匯率：1 美元 = {rate} {currency}；不預測未來匯率。",
     "usdOnly": "金額以美元顯示。",
     "modelDisclaimer": "薪資模型不計通膨、年度調薪或投資報酬；退休帳戶另依上述假設估算。這是比較工具，不是未來薪資、退休投資報酬或稅後可用資金的保證。",
-    "statusResult": "{birthYear} 年出生，最早於 {matchYear} 年 Match。晚一年稅前薪資減少 {wages}，退休帳戶減少 {roth}。"
+    "statusResult": "{birthYear} 年出生，最早於 {matchYear} 年 Match。晚一年稅前薪資減少 {wages}，退休帳戶減少 {roth}。",
+    "compoundTitle": "一筆 $24,500 的 30 年複利成長",
+    "compoundAlt": "單筆投入 24,500 美元，按扣除通膨後的年成長率 7.5% 計算複利，30 年後約為 214,496 美元。橫軸為複利年數，縱軸為美元餘額。",
+    "compoundNote": "假設扣除通膨後每年成長 7.5%，30 年後約為 US$214,496。圖中只投入一次、不再追加；本頁退休帳戶餘額則按逐年提撥和實際退休年份計算。"
   },
   "specialties": {
     "internal-medicine": {

@@ -54,5 +54,8 @@
   "conversion": "按固定参考汇率 1 美元 = {rate} {currency}近似换算，不预测未来汇率。",
   "usdOnly": "金额以美元显示。",
   "modelDisclaimer": "以上工资模型不计通胀、年度涨薪或投资收益；退休账户单独按上述假设估算。结果是比较工具，不是未来实际年薪、退休收益或税后可用资金的保证。",
-  "statusResult": "{birthYear} 年出生，{matchYear} 年最早 Match。晚一年税前工资少 {wages}，退休账户少 {roth}。"
+  "statusResult": "{birthYear} 年出生，{matchYear} 年最早 Match。晚一年税前工资少 {wages}，退休账户少 {roth}。",
+  "compoundTitle": "一笔 $24,500 的 30 年复利增长",
+  "compoundAlt": "单笔投入 24,500 美元，按扣除通胀后的年增长率 7.5% 复利计算，30 年后约为 214,496 美元。横轴为复利年数，纵轴为美元余额。",
+  "compoundNote": "假设扣除通胀后每年增长 7.5%，30 年后约为 $214,496。图中只投入一次、不再追加；本页退休账户余额则按逐年缴款和实际退休年份计算。"
 }

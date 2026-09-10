@@ -54,5 +54,8 @@
   "conversion": "Approximate conversion uses a fixed reference rate of 1 USD = {rate} {currency}; future exchange rates are not predicted.",
   "usdOnly": "Amounts are shown in U.S. dollars.",
   "modelDisclaimer": "The earnings model excludes inflation, annual pay increases, and investment returns; the retirement account is estimated separately using the assumptions above. This is a comparison tool, not a guarantee of future earnings, retirement returns, or after-tax spending money.",
-  "statusResult": "Born {birthYear}, earliest Match {matchYear}. A one-year delay reduces pre-tax earnings by {wages} and the retirement account by {roth}."
+  "statusResult": "Born {birthYear}, earliest Match {matchYear}. A one-year delay reduces pre-tax earnings by {wages} and the retirement account by {roth}.",
+  "compoundTitle": "30 years of compound growth from a single $24,500 deposit",
+  "compoundAlt": "A single US$24,500 deposit growing at an assumed 7.5% annual return after inflation reaches approximately US$214,496 after 30 years. The horizontal axis shows years of compounding; the vertical axis shows the balance in US dollars.",
+  "compoundNote": "Assuming 7.5% annual growth after inflation, a single deposit reaches approximately US$214,496 after 30 years. This chart has no additional contributions; the retirement account on this page uses annual contributions and the actual retirement year."
 }
